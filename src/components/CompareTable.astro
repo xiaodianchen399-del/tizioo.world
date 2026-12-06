@@ -1,0 +1,31 @@
+---
+// 对比表只列已填资料的机场；一家都没填时给一句提示。
+import type { Airport } from '../data/airports';
+interface Props { list: Airport[]; links?: boolean }
+const { links = true } = Astro.props;
+const rows = Astro.props.list.filter((a) => !a.sample);
+---
+{rows.length === 0 ? (
+  <p class="meta">对比表会在 src/data/airports.ts 里填好套餐资料后自动出现。</p>
+) : (
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>机场</th><th>入门套餐</th><th>价格类型</th><th>线路</th><th>协议</th><th>开业</th><th>优惠码</th></tr>
+      </thead>
+      <tbody>
+        {rows.map((a) => (
+          <tr>
+            <td>{links ? <a href={`/ceping/${a.slug}/`}>{a.name}</a> : a.name}</td>
+            <td>{a.plan}</td>
+            <td>{a.priceNote ?? '—'}</td>
+            <td>{a.lines}</td>
+            <td>{a.protocols}</td>
+            <td>{a.founded || '—'}</td>
+            <td>{a.coupon ? <code>{a.coupon.code}</code> : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}

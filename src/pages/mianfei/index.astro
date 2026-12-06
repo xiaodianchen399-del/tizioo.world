@@ -1,0 +1,120 @@
+---
+// 承接「免费梯子」：先直接回答能不能用，再把四种来源、限制、风险、怎么验证和低价替代讲完。
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import GuideHead from '../../components/GuideHead.astro';
+import GuideAside from '../../components/GuideAside.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import MianfeiMore from '../../components/sections/MianfeiMore.astro';
+import { SITE } from '../../site';
+import { filled } from '../../data/airports';
+import { annualRank, monthRank, fmt } from '../../lib/rankings';
+import { faqLd, articleLd } from '../../lib/seo';
+
+const [y, m, d] = SITE.updated.split('-');
+const day = `${y}年${Number(m)}月${Number(d)}日`;
+const title = `免费梯子（${day}更新）：4 种免费梯子能不能用、有什么限制、怎么更省事 | ${SITE.name}`;
+const description = `免费梯子：免费节点、免费 VPN、官方免费工具和付费梯子的试用，四种来源各能用多久、限什么、有什么风险，一张表说清。附自己验证免费梯子安不安全的办法，以及每月几块钱的替代方案。`;
+const lifeLow = filled.flatMap((a) => { const p = a.plans.filter((x) => x.type === '不限时').sort((x, y) => x.price - y.price)[0]; return p ? [{ a, p }] : []; }).sort((x, y) => x.p.price - y.p.price).slice(0, 5);
+const yr = annualRank.slice(0, 5), mo = monthRank.slice(0, 5);
+const faq = [
+  { q: '免费梯子能用吗？', a: '能应急，不能当主力。免费节点通常几天就失效，速度只够打开网页；免费 VPN 限流量、限地区，在国内网络下经常连不上。临时查个资料可以，天天用会很折腾。' },
+  { q: '有没有永久免费的梯子？', a: '没有稳定的。服务器和线路都要花钱，长期免费的服务要么限速限量，要么靠广告、卖数据或者引导你付费来回本。' },
+  { q: '免费梯子安全吗？', a: '比付费的风险高。来源不明的免费节点，搭建的人能看到你访问了哪些网站。用免费梯子时不要登录银行、支付和主力邮箱账号。' },
+  { q: '免费梯子能用 ChatGPT 吗？', a: '多数不行。免费节点的 IP 被很多人共用，早就被这类服务限制了。能打开也容易在使用中途被要求验证或直接拒绝。' },
+  { q: '手机上有免费梯子吗？', a: '应用商店里的免费 VPN 就是。iPhone 国区商店已经下架了大部分这类应用，安卓上来路不明的免费 VPN 要小心权限和广告。' },
+  { q: '学生没预算怎么办？', a: `买年付小包最省：${yr[0].a.name}一年 ${fmt(yr[0].c)} 元，折下来每月不到 7 元。不想一次付一年，${mo[0].a.name}按月付 ${fmt(mo[0].c)} 元。` },
+  { q: '付费梯子有免费试用吗？', a: '多数没有。更实际的办法是买一个月最便宜的月付套餐当试用，不满意下个月不续。' },
+  { q: '免费梯子会泄露我的数据吗？', a: '有可能。节点是别人搭的，你访问了哪些网站对方看得到；访问没有加密的网站时，内容也可能被看到。所以只在上面做不要紧的事。' },
+  { q: '怎么提升免费梯子的速度？', a: '能做的不多：把超时的节点排除，挑延迟最低的；避开晚上八点到十一点；看视频把清晰度调低。根本原因是带宽被很多人分着用，换付费线路才能解决。' },
+  { q: '免费梯子和免费 VPN 是一回事吗？', a: '不完全是。免费梯子多指别人分享的节点，要自己装客户端导入；免费 VPN 是一个 App，打开就连。两者都有限速限量的问题，免费 VPN 在国内更容易连不上。' },
+  { q: '可以同时用几个免费梯子吗？', a: '可以把几条免费订阅都导入同一个客户端，哪个能用切哪个。但不要同时开两个代理软件，会互相冲突。' },
+  { q: '怎么知道免费梯子有没有生效？', a: '连上后打开一个查 IP 的网站，显示的地区变成节点所在地就是生效了。还是显示国内，说明系统代理没开或节点不通。' },
+  { q: '签到送流量的梯子算免费梯子吗？', a: '算是最好的一种：线路和付费用户一样，只是流量很少。适合用量极小的人，也适合买之前先试线路。' },
+  { q: '免费梯子突然不能用了怎么办？', a: '免费节点失效是常态，没有人负责修。只能换一批新的，或者改用几块钱的付费套餐。' },
+];
+const toc: [string, string][] = [['#laiyuan', '四种免费梯子'], ['#xianzhi', '为什么不好用'], ['#fengxian', '有什么风险'], ['#yanzheng', '非用不可先做四件事'], ['#leibie', '常见的六类'], ['#kaopu', '怎么判断靠不靠谱'], ['#zenme-yong', '怎么用'], ['#xiguan', '六个习惯'], ['#huan-fufei', '什么时候换付费'], ['#chengben', '算一年的账'], ['#changjian-wenti', '六种常见情况'], ['#guonei', '为什么国内连不上'], ['#sanzhong', '免费、试用、付费对比'], ['#tidai', '每月几块钱的替代办法'], ['#wenda', '常见问题']];
+---
+<Base keywords="免费梯子,免费梯子推荐,免费节点,免费VPN,免费翻墙,免费梯子能用吗" title={title} description={description} ogType="article" published="2026-12-03" modified={SITE.updated} crumbs={[{ label: '免费梯子', href: '/mianfei/' }]} jsonld={[articleLd({ title, description, url: '/mianfei/', date: '2026-12-03', updated: SITE.updated }), faqLd(faq)]}>
+  <div class="guide">
+  <div class="guide-main">
+  <GuideHead h1="免费梯子：4 种来源能不能用、限什么、怎么更省事" answer={`免费梯子能应急，不能当主力：免费节点几天就失效，免费 VPN 限流量还经常连不上。只是想先试试的话，花 ${fmt(mo[0].c)} 元买一个月，比到处找免费节点省事得多。`} stats={[{ n: '4 种', l: '免费梯子的来源' }, { n: `¥${fmt(mo[0].c)}`, l: '最便宜的月付' }, { n: `¥${fmt(yr[0].c)}/年`, l: '最便宜的年付' }, { n: `¥${fmt(lifeLow[0].p.price)}`, l: '不限时流量包起步' }]} points={['免费节点几小时到几天就失效，没有人负责修', '免费 VPN 限流量、限地区，国内网络下经常连不上', '用免费梯子时不要登录银行、支付和主力邮箱']} />
+
+  <section id="laiyuan">
+    <h2>免费梯子有哪四种</h2>
+    <p>网上说的免费梯子其实是四种不同的东西，能用多久、限什么都不一样。先对号入座。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>类型</th><th>从哪来</th><th>能用多久</th><th>主要限制</th><th>适合</th></tr></thead>
+        <tbody>
+          <tr><td>免费节点 / 免费订阅</td><td>论坛、频道、代码仓库里有人分享</td><td>几小时到几天</td><td>很多人共用一个节点，慢，随时失效</td><td>临时打开一个网页</td></tr>
+          <tr><td>免费 VPN 应用</td><td>应用商店、VPN 厂商的免费版</td><td>长期，但有额度</td><td>限流量或限地区、限速，国内常连不上</td><td>出差时偶尔用</td></tr>
+          <tr><td>官方免费工具</td><td>浏览器自带的代理、公益项目</td><td>看项目运营情况</td><td>只代理浏览器，速度和可用性不稳定</td><td>只看网页</td></tr>
+          <tr><td>付费梯子的试用</td><td>少数付费梯子提供</td><td>一两天</td><td>要注册，流量很少</td><td>买之前先试线路</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>前两种最常见，也是问题最多的。第四种质量有保证，但本站收录的 {filled.length} 家梯子里提供试用的很少，所以更常用的办法是直接买一个月最便宜的套餐。</p>
+  </section>
+
+  <section id="xianzhi" class="prose">
+    <h2>免费梯子为什么不好用</h2>
+    <h3>一、慢</h3>
+    <p>一台服务器的带宽是固定的。付费梯子按用户数配带宽，免费节点没人管，几百人挤在一条线上，打开网页都要等，视频基本看不了。</p>
+    <h3>二、短命</h3>
+    <p>免费节点没有人维护。今天能用，明天 IP 被封或者服务器到期就没了。你得不停找新的，花的时间早就超过了一个月的套餐钱。</p>
+    <h3>三、用不了要紧的服务</h3>
+    <p>ChatGPT、Netflix 这类服务会限制被大量共用的 IP。免费节点的 IP 几乎都在名单里，要么打不开，要么用到一半被要求验证。</p>
+    <h3>四、在国内连不上</h3>
+    <p>很多海外免费 VPN 在国外好用，在国内网络下根本握不上手。应用商店评分高不代表在你这里能连。</p>
+  </section>
+
+  <section id="fengxian">
+    <h2>免费梯子有什么风险</h2>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>风险</th><th>怎么发生的</th><th>怎么降低</th></tr></thead>
+        <tbody>
+          <tr><td>访问记录被看到</td><td>节点是别人搭的，你访问了哪些网站对方看得到</td><td>不在免费梯子上登录银行、支付、主力邮箱</td></tr>
+          <tr><td>账号被盗</td><td>访问没有加密的网站时，账号密码可能被截走</td><td>只打开地址栏带锁的网站；重要账号开两步验证</td></tr>
+          <tr><td>装到带毒的软件</td><td>所谓免费梯子安装包被人加了东西</td><td>客户端只从<a href="/kehuduan/">官方发布页</a>下载</td></tr>
+          <tr><td>设备被当成跳板</td><td>部分免费 VPN 会把你的网络借给别人用</td><td>不装来路不明、权限要得很多的免费 VPN</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="yanzheng" class="prose">
+    <h2>非要用免费梯子，先做这四件事</h2>
+    <ol>
+      <li><strong>查来源</strong>：分享的人是谁、发了多久。刚注册的账号发的「永久免费」不要碰。</li>
+      <li><strong>只导入订阅，不装安装包</strong>：用自己从官方渠道下载的客户端导入对方的订阅地址，不要运行对方给的程序。</li>
+      <li><strong>先测再用</strong>：连上后打开测速网站看一眼速度，再打开你要用的那个网站，能用再继续。</li>
+      <li><strong>用完就断</strong>：不要开着免费梯子登录重要账号，用完关掉。</li>
+    </ol>
+  </section>
+
+  <MianfeiMore />
+
+  <section id="tidai">
+    <h2>比免费梯子更省事的办法：每月几块钱</h2>
+    <p>下面三种付费方式都比找免费节点省时间。价格来自本站收录的 {filled.length} 家梯子的套餐表。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>办法</th><th>花多少</th><th>可以选</th><th>适合谁</th></tr></thead>
+        <tbody>
+          <tr><td>买一个月当试用</td><td>{fmt(mo[0].c)}–{fmt(mo[mo.length - 1].c)} 元</td><td>{mo.map((h, i) => <>{i > 0 && '、'}<a href={`/ceping/${h.a.slug}/`}>{h.a.name}</a> ¥{fmt(h.c)}/{h.p.flow.replace('/月', '')}</>)}</td><td>想先试试再决定的人</td></tr>
+          <tr><td>年付小包</td><td>折合每月 {fmt(yr[0].p.perMonth!)}–{fmt(yr[yr.length - 1].p.perMonth!)} 元</td><td>{yr.map((h, i) => <>{i > 0 && '、'}<a href={`/ceping/${h.a.slug}/`}>{h.a.name}</a> ¥{fmt(h.c)}/年</>)}</td><td>学生、只查资料和聊天的人</td></tr>
+          <tr><td>不限时流量包</td><td>一次 {fmt(lifeLow[0].p.price)} 元起</td><td>{lifeLow.map((h, i) => <>{i > 0 && '、'}<a href={`/ceping/${h.a.slug}/`}>{h.a.name}</a> ¥{fmt(h.p.price)}/{h.p.flow}</>)}</td><td>一个月用不了几次的人</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>哪家更值得买，看<a href="/tizi/">梯子推荐</a>；想把价格并排比，看<a href="/duibi/">价格对比</a>；年付要不要买，看<a href="/bikeng/nianfu-haishi-yuefu/">年付还是月付</a>。</p>
+  </section>
+
+  <div id="wenda"><Faq items={faq} heading="免费梯子常见问题" /></div>
+  <CtaBand />
+  </div>
+  <GuideAside toc={toc} />
+  </div>
+</Base>

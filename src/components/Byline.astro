@@ -1,0 +1,15 @@
+---
+// 署名行。site.ts 里填了 author.name 就显示作者，否则显示「编辑整理」。
+import { SITE } from '../site';
+interface Props { published: string; updated?: string }
+const { published, updated = SITE.updated } = Astro.props;
+const au = SITE.author;
+---
+<p class="byline">
+  <span class="by-mark" aria-hidden="true">{au.name ? au.name.slice(0, 1) : 'T'}</span>
+  <span>
+    {au.name ? <>作者 <strong>{au.name}</strong>{au.title && ` · ${au.title}`}</> : <>{SITE.fullName}编辑整理</>}
+    · 发布 <time datetime={published}>{published}</time> · 更新 <time datetime={updated}>{updated}</time>
+    · <a href="/fangfa/">测评方法</a> · <a href="/pilu/">推广披露</a>
+  </span>
+</p>

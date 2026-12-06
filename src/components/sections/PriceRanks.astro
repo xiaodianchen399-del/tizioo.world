@@ -1,0 +1,44 @@
+---
+// 五张价格排行（年付、月付、每 GB、大流量、不限时）。放在 /duibi/。
+import RankTable from '../RankTable.astro';
+import { tables, lifeDoubt, lifeCount, planSrc, fmt, notes } from '../../lib/rankings';
+---
+  <section id="paihang">
+    <h2>梯子价格排行：谁最便宜、谁每 GB 最划算</h2>
+    <p>这一节可以当梯子排行榜看：下面五张排行完全按套餐数据计算，谁便宜谁在前，没有人工调整。每张默认显示前 10 名，可以展开看全部。</p>
+
+    <h3 style="margin-top:26px">年付入门价排行：一年最少花多少钱</h3>
+    <p>每家取价格最低的年付套餐。年付要一次付清，流量按月发放。</p>
+    <RankTable head={['年付套餐', '价格', '每月流量', '折合每月', '综合排名']} rows={tables.annual}  />
+    <ul class="read">{notes.annual.map((x) => <li>{x}</li>)}</ul>
+
+    <h3 style="margin-top:26px">月付入门价排行：按月付最低多少钱</h3>
+    <p>每家取价格最低的月付套餐；价格相同的，流量多的在前。</p>
+    <RankTable head={['月付套餐', '价格', '每月流量', '每 GB', '综合排名']} rows={tables.month}  />
+    <ul class="read">{notes.month.map((x) => <li>{x}</li>)}</ul>
+
+    <h3 style="margin-top:26px">每 GB 单价排行：流量用得多看这张</h3>
+    <p>每家取每 GB 最便宜的月付套餐。单价低的往往是大流量套餐，总价不低，用不完就不划算。</p>
+    <RankTable head={['最划算的月付档', '价格', '每月流量', '每 GB', '综合排名']} rows={tables.perGb}  />
+    <ul class="read">{notes.perGb.map((x) => <li>{x}</li>)}</ul>
+
+    <h3 style="margin-top:26px">大流量排行：每月 150GB 以上最便宜的档</h3>
+    <RankTable head={['套餐', '价格', '每月流量', '每 GB']} rows={tables.big}  />
+    <ul class="read">{notes.big.map((x) => <li>{x}</li>)}</ul>
+
+    <h3 style="margin-top:26px">不限时流量包排行：流量不过期的哪家便宜</h3>
+    <p>不限时流量包一次买断、用完为止。{lifeCount} 家有不限时包，每家取每 GB 最便宜的一个。</p>
+    <RankTable head={['流量包', '价格', '总流量', '每 GB']} rows={tables.life}  />
+    <ul class="read">{notes.life.map((x) => <li>{x}</li>)}</ul>
+    {lifeDoubt.length > 0 && (
+      <p class="notice">
+        {lifeDoubt.map((x) => `${x.a.name}的「${x.p.name}」在第三方资料里标为不限时包（¥${fmt(x.p.price)}，${x.p.flow}），折合约 ¥${x.c.toFixed(2)}/GB，和它自己的月付单价差不多`).join('；')}。不限时包通常比月付贵好几倍，这个数据很可能是来源把套餐类型标错了，所以没有计入排名。
+      </p>
+    )}
+
+    <p class="meta">
+      排行用的套餐数据整理自第三方公开资料{planSrc && `（${planSrc.name}，${planSrc.date}）`}，未经本站核实，可能已过期，以官网结算页为准。单价没有计入节点倍率。
+      本站不做「最稳定」「最快」「解锁」排行：各家的测速不是在同一条件下做的，解锁也没有测过，见<a href="/fangfa/">测评方法</a>。
+    </p>
+  </section>
+

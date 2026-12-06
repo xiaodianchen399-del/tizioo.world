@@ -1,0 +1,69 @@
+---
+import { filled } from '../../data/airports';
+const own = filled.filter((a) => /自研|专属/.test(a.clientNote ?? ''));
+---
+<section id="sibu">
+  <h2>梯子怎么用、怎么挂梯子：四步流程</h2>
+  <p>不管电脑还是手机，流程都是这四步。每一步做完能看到什么，写在最后一列，对不上就停下来查。</p>
+  <ol class="steps">
+    <li><b>买套餐</b><span>在梯子官网注册，先买一个月，拿到订阅地址</span></li>
+    <li><b>装客户端</b><span>按设备下载一个梯子软件，只认官方发布页</span></li>
+    <li><b>导入订阅</b><span>复制订阅地址，粘贴到客户端里导入</span></li>
+    <li><b>选节点连接</b><span>挑一个延迟低的节点，打开系统代理</span></li>
+  </ol>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>步骤</th><th>做什么</th><th>在哪做</th><th>做完能看到什么</th></tr></thead>
+      <tbody>
+        <tr><td>1. 买套餐</td><td>注册账号，选一个月付套餐付款</td><td>梯子官网，选哪家见<a href="/tizi/">梯子推荐</a></td><td>用户中心里显示套餐、到期时间和剩余流量</td></tr>
+        <tr><td>2. 装客户端</td><td>按设备下载一个梯子软件</td><td><a href="/kehuduan/">梯子软件</a>页里的官方下载</td><td>软件能打开，里面是空的</td></tr>
+        <tr><td>3. 导入订阅</td><td>在用户中心复制订阅地址，粘贴到客户端里导入</td><td>客户端的「订阅」或「配置」页</td><td>节点列表里出现几十个节点</td></tr>
+        <tr><td>4. 选节点并连接</td><td>选一个延迟低的节点，打开系统代理或连接开关</td><td>客户端首页</td><td>浏览器能打开 Google</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>{own.length} 家梯子有自研客户端（{own.slice(0, 4).map((a) => a.name).join('、')}等），下载后直接用账号登录，可以跳过第 3 步。</p>
+</section>
+
+<section id="shebei">
+  <h2>梯子使用教程：按设备看</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>设备</th><th>用什么软件</th><th>导入订阅的入口</th><th>连接开关</th><th>分步教程</th></tr></thead>
+      <tbody>
+        <tr><td>Windows / Mac</td><td>Clash Verge Rev</td><td>左侧「订阅」页，粘贴地址后点导入</td><td>首页的「系统代理」</td><td><a href="/jiaocheng/clash-verge-daoru-dingyue/">Clash Verge 导入订阅</a></td></tr>
+        <tr><td>Windows（备选）</td><td>v2rayN</td><td>订阅分组 → 订阅分组设置 → 添加</td><td>右下角图标选「自动配置系统代理」</td><td><a href="/jiaocheng/v2rayn-jiaocheng/">v2rayN 教程</a></td></tr>
+        <tr><td>iPhone / iPad</td><td>Shadowrocket</td><td>右上角加号，类型选 Subscribe</td><td>首页顶部的开关</td><td><a href="/jiaocheng/xiaohuojian-daoru-dingyue/">小火箭添加订阅</a></td></tr>
+        <tr><td>安卓</td><td>Clash Meta for Android</td><td>配置 → 新建配置 → 从 URL 导入</td><td>首页的启动按钮</td><td><a href="/jiaocheng/anzhuo-clash-meta/">安卓 Clash Meta 教程</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="paicha">
+  <h2>梯子连不上：按这个顺序排查</h2>
+  <p>从上往下查，前一条排除了再看下一条。不要一上来就重装。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>先看什么</th><th>怎么看</th><th>是这个原因就这样办</th></tr></thead>
+      <tbody>
+        <tr><td>套餐到期或流量用完</td><td>登录梯子用户中心</td><td>续费，或等下个月流量重置</td></tr>
+        <tr><td>订阅没更新</td><td>客户端里订阅的更新时间是几天前</td><td>手动点更新。更新失败见<a href="/jiaocheng/dingyue-gengxin-shibai/">订阅更新失败排查</a></td></tr>
+        <tr><td>选的节点坏了</td><td>测一下延迟，显示超时</td><td>换一个地区的节点。见<a href="/jiaocheng/jiedian-zenme-xuan/">节点怎么选</a></td></tr>
+        <tr><td>系统代理没开</td><td>客户端首页的开关是关着的</td><td>打开；游戏和命令行要开 TUN，见<a href="/jiaocheng/xitong-daili-tun/">系统代理和 TUN 模式</a></td></tr>
+        <tr><td>客户端太旧</td><td>节点全部超时，但套餐没到期</td><td>到官方发布页装最新版</td></tr>
+        <tr><td>梯子本身出故障</td><td>换了网络、换了设备都不行</td><td>看梯子的官方通知；持续几天要警惕，见<a href="/bikeng/jichang-paolu-xinhao/">跑路前的信号</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="xiguan" class="prose">
+  <h2>让梯子用得顺的四个习惯</h2>
+  <ul>
+    <li><strong>固定两三个节点</strong>：选延迟低的固定用，不要每次都换，网站账号也不容易被要求验证。</li>
+    <li><strong>保持规则模式</strong>：国内网站直连，不扣流量也不变慢。只有海外网站打不开时才临时切全局。</li>
+    <li><strong>留意倍率</strong>：节点名后面带 x2、x3 的会多扣流量，看视频别选它。</li>
+    <li><strong>订阅地址不外传</strong>：它等同于你的账号，别人拿到就能用你的流量。泄露了到用户中心重置。</li>
+  </ul>
+</section>

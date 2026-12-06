@@ -1,0 +1,115 @@
+---
+// 价格对比页的扩充内容：按预算分档、流量需求估算、年付折算怎么算、一年总花费、不同人群的方案、付款前核查。
+import { ranked, filled } from '../../data/airports';
+import { annualRank, monthRank, perGbRank, fmt } from '../../lib/rankings';
+import LinkList from '../LinkList.astro';
+const mAll = filled.flatMap((a) => a.plans.filter((p) => p.type === '月付' && p.gb).map((p) => ({ a, p, c: p.price })));
+const pick = (lo: number, hi: number, gbMin: number, n = 5) => { const seen = new Set<string>(); return mAll.filter((h) => h.c > lo && h.c <= hi && h.p.gb! >= gbMin).sort((x, y) => x.c - y.c || y.p.gb! - x.p.gb!).filter((h) => !seen.has(h.a.slug) && seen.add(h.a.slug)).slice(0, n); };
+const list = (hs: { a: (typeof ranked)[number]; p: { flow: string }; c: number }[]) => hs.map((h) => ({ slug: h.a.slug, name: h.a.name, text: `¥${fmt(h.c)}/${h.p.flow.replace('/月', '')}` }));
+const plain = (hs: { a: (typeof ranked)[number] }[]) => hs.map((h) => ({ slug: h.a.slug, name: h.a.name }));
+const life = filled.flatMap((a) => { const p = a.plans.filter((x) => x.type === '不限时').sort((x, y) => x.price - y.price)[0]; return p ? [{ a, p, c: p.price }] : []; }).sort((x, y) => x.c - y.c).slice(0, 5);
+// 年付和月付都有的品牌：算一年差多少
+const both = filled.flatMap((a) => {
+  const y = a.plans.filter((x) => x.type === '年付').sort((x, y2) => x.price - y2.price)[0];
+  const m = a.plans.filter((x) => x.type === '月付').sort((x, y2) => x.price - y2.price)[0];
+  return y && m ? [{ a, y, m }] : [];
+}).slice(0, 8);
+---
+<section id="yusuan">
+  <h2>梯子价格对比：按预算分五档</h2>
+  <p>先定每月愿意花多少，再看这一档里谁给的流量多。同一档按价格从低到高列出五家。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>预算</th><th>这一档能买到什么</th><th>可以选</th><th>适合谁</th></tr></thead>
+      <tbody>
+        <tr><td>每月 10 元以内</td><td>年付小包，每月 40 到 60GB，要一次付一年</td><td><LinkList items={annualRank.slice(0, 5).map((h) => ({ slug: h.a.slug, name: h.a.name, text: `¥${fmt(h.c)}/年` }))} /></td><td>学生、只查资料聊天的人</td></tr>
+        <tr><td>每月 15 到 20 元</td><td>月付入门档，50 到 150GB</td><td><LinkList items={list(pick(0, 20, 0))} /></td><td>想按月付、随时能停的人</td></tr>
+        <tr><td>每月 20 到 30 元</td><td>月付 150GB 上下，多数人的主力价位</td><td><LinkList items={list(pick(20, 30, 150))} /></td><td>每天都看视频的人</td></tr>
+        <tr><td>每月 40 到 60 元</td><td>300GB 以上</td><td><LinkList items={list(pick(39, 60, 300))} /></td><td>追剧多、几台设备一起用</td></tr>
+        <tr><td>每月 100 元以上</td><td>1TB 上下的大流量</td><td><LinkList items={list(pick(99, 200, 900))} /></td><td>家庭、小团队、经常下载</td></tr>
+        <tr><td>一次性买断</td><td>不限时流量包，流量不过期</td><td><LinkList items={life.map((h) => ({ slug: h.a.slug, name: h.a.name, text: `¥${fmt(h.c)}/${h.p.flow}` }))} /></td><td>当备用、用得很少的人</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="liuliang">
+  <h2>先估流量再比价格：一个月要用多少 GB</h2>
+  <p>买多了浪费，买少了月底断网。对着下表把自己每天做的事加起来，就是每月大概的用量。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>做什么</th><th>大概耗多少流量</th><th>每天一小时，一个月约</th></tr></thead>
+      <tbody>
+        <tr><td>看网页、查资料、聊天</td><td>每小时几十 MB</td><td>2GB 以内</td></tr>
+        <tr><td>用 ChatGPT、Claude 等 AI 工具</td><td>很少，以文字为主</td><td>1GB 以内</td></tr>
+        <tr><td>刷短视频、社交媒体</td><td>每小时约 0.5 到 1GB</td><td>15 到 30GB</td></tr>
+        <tr><td>看 720p 视频</td><td>每小时约 1GB</td><td>30GB</td></tr>
+        <tr><td>看 1080p 视频</td><td>每小时约 2GB</td><td>60GB</td></tr>
+        <tr><td>看 4K 视频</td><td>每小时约 7GB</td><td>210GB</td></tr>
+        <tr><td>下载大文件、更新游戏</td><td>文件多大就耗多少</td><td>按实际算</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="read">
+    <li>不看视频的人，一个月很难超过 20GB，年付小包就够。</li>
+    <li>每天看一小时 1080p，加上日常浏览，选 100GB 的档比较稳。</li>
+    <li>常用节点如果是 2 倍流量，上面的数字都要翻倍。倍率见<a href="/baike/jichang-beilv/">倍率是什么</a>，更细的算法见<a href="/baike/liuliang-gouyong/">流量够不够用</a>。</li>
+  </ul>
+</section>
+
+<section id="zhesuan">
+  <h2>年付折算价怎么算，和月付差多少</h2>
+  <p>年付价除以 12 就是「折合每月」。它看起来便宜，但有两点不同：钱是一次付一年的，流量通常比月付档少。下面把同一家的年付小包和月付入门档放在一起算。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>梯子</th><th>年付小包</th><th>折合每月</th><th>月付入门档</th><th>连付 12 个月</th><th>年付一年少花</th><th>每月流量差多少</th></tr></thead>
+      <tbody>
+        {both.map(({ a, y, m }) => (
+          <tr>
+            <td><a href={`/ceping/${a.slug}/`}>{a.name}</a></td>
+            <td>¥{fmt(y.price)}/年 · {y.flow.replace('/月', '')}</td>
+            <td class="num">¥{fmt(Math.round(y.price / 12 * 100) / 100)}</td>
+            <td>¥{fmt(m.price)}/月 · {m.flow.replace('/月', '')}</td>
+            <td class="num">¥{fmt(m.price * 12)}</td>
+            <td class="num">¥{fmt(Math.round((m.price * 12 - y.price) * 100) / 100)}</td>
+            <td>{y.gb && m.gb ? `少 ${m.gb - y.gb}GB` : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <ul class="read">
+    <li>年付一年能省一两百元，代价是每月流量少一大截，并且押了一年。</li>
+    <li>用量在 60GB 以内、这家已经用过一段时间的，年付划算；还没用过的先月付。</li>
+    <li>对比表里凡是「年付折合」的价格都标了出来，不要拿它直接和月付价比高低。完整讨论见<a href="/bikeng/nianfu-haishi-yuefu/">年付还是月付</a>。</li>
+  </ul>
+</section>
+
+<section id="renqun">
+  <h2>不同的人怎么看这张梯子价格表</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>你是</th><th>重点看哪一列</th><th>参考</th></tr></thead>
+      <tbody>
+        <tr><td>学生、预算紧</td><td>年付入门价</td><td><LinkList items={plain(annualRank.slice(0, 3))} /></td></tr>
+        <tr><td>第一次买、想先试试</td><td>月付入门价</td><td><LinkList items={plain(monthRank.slice(0, 3))} /></td></tr>
+        <tr><td>看视频多、流量大户</td><td>每 GB 单价</td><td><LinkList items={plain(perGbRank.slice(0, 3))} /></td></tr>
+        <tr><td>主要用 AI 工具</td><td>解锁资料和美国节点速度</td><td>看一眼对比里的「解锁资料」和各家测评的测速</td></tr>
+        <tr><td>要一条备用线路</td><td>不限时流量包</td><td><LinkList items={plain(life.slice(0, 3))} /></td></tr>
+        <tr><td>怕跑路</td><td>风险等级和开业时间</td><td>一眼对比表最后一列标「低」的</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="hecha">
+  <h2>付款前核对六件事</h2>
+  <ul class="check">
+    <li><b>价格后面是每月还是每年</b><span>年付折算价要一次付一年</span></li>
+    <li><b>流量是每月重置还是一次性</b><span>不限时包用完就没了，不会每月补</span></li>
+    <li><b>设备数和倍率</b><span>套餐页没写清的，付款前问客服</span></li>
+    <li><b>优惠码填了没有</b><span>结算页有输入框，先查<a href="/youhuima/">优惠码汇总</a></span></li>
+    <li><b>能不能退款</b><span>大多数梯子不退，买之前就当它不能退</span></li>
+    <li><b>支付方式</b><span>优先用支付宝、微信，留好付款记录</span></li>
+  </ul>
+</section>

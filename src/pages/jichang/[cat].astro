@@ -1,0 +1,53 @@
+---
+// 二级扩展页：/jichang/<分类>/ ，承接「便宜机场推荐」「稳定机场推荐」等长尾词
+import Base from '../../layouts/Base.astro';
+import RankList from '../../components/RankList.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE, CATS } from '../../site';
+import { byCat } from '../../data/airports';
+import { faqLd, listLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return CATS.map((c) => ({ params: { cat: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const list = byCat(c.slug);
+const title = `${c.keyword} ${SITE.year}：怎么选、看什么、哪几家值得试 | ${SITE.name}`;
+const others = CATS.filter((x) => x.slug !== c.slug);
+---
+<Base
+  title={title}
+  description={c.desc}
+  keywords={`${c.keyword},${SITE.year}${c.keyword},${c.label},${c.label}哪个好,机场推荐`}
+  noindex={list.length === 0}
+  crumbs={[{ label: c.label, href: `/jichang/${c.slug}/` }]}
+  jsonld={[listLd(`${SITE.year} ${c.keyword}`, list), faqLd(c.faq)]}
+>
+  <h1>{c.keyword} {SITE.year}</h1>
+  <p class="lead">{c.intro}</p>
+  <p class="meta">最近复核：<time datetime={SITE.updated}>{SITE.updated}</time> · 共 {list.length} 家 · <a href="/">返回综合机场推荐榜</a> · <a href="/tizi/">梯子推荐总表</a></p>
+  {list.length === 0 && <p class="notice">这个分类还没有归入机场，页面暂时设为 noindex。在 src/data/airports.ts 里给机场的 cats 加上「{c.slug}」即可。</p>}
+
+  <section>
+    <h2>{c.label}推荐名单</h2>
+    <RankList list={list} />
+  </section>
+
+  <section>
+    <h2>选{c.label}要看什么</h2>
+    <ul>{c.checks.map((x) => <li>{x}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2>{c.label}对比表</h2>
+    <CompareTable list={list} />
+  </section>
+
+  <Faq items={c.faq} heading={`${c.label}常见问题`} />
+
+  <section>
+    <h2>其他分类推荐</h2>
+    <p>{others.map((o) => <a class="tag" href={`/jichang/${o.slug}/`}>{o.keyword}</a>)}</p>
+  </section>
+</Base>

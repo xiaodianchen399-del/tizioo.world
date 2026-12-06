@@ -1,0 +1,22 @@
+---
+// 品牌概览：Infrastructure Service Snapshot。所有数值都是品牌资料，不是实测。
+import type { Airport } from '../data/airports';
+interface Props { a: Airport }
+const { a } = Astro.props;
+---
+<section class="obs" style={`--acc:${a.accent ?? '#4f9cf9'}`} aria-label={`${a.name}品牌概览`}>
+  <div class="obs-head">
+    <div class="obs-title"><small>Service Snapshot</small>{a.name}</div>
+    <span class="sp"></span>
+    <span class="badge vendor">{a.dataFrom === 'third' ? 'Third-party · 第三方资料待核实' : 'Vendor Data · 品牌资料'}</span>
+  </div>
+  <dl class="obs-grid">
+    <div class="obs-cell"><dt>入门价</dt><dd><b>{a.priceFrom}</b> 元/月</dd></div>
+    <div class="obs-cell"><dt>价格类型</dt><dd class="txt">{a.priceNote}</dd></div>
+    <div class="obs-cell"><dt>每月流量</dt><dd>{a.gb ?? '—'} GB</dd></div>
+    <div class="obs-cell"><dt>每 GB 成本</dt><dd>{a.perGb != null ? a.perGbText : '—'} 元</dd></div>
+    <div class="obs-cell"><dt>协议</dt><dd class="txt">{a.protocols}</dd></div>
+    <div class="obs-cell"><dt>开业</dt><dd>{a.founded ? a.founded.replace(' 年', '') : '—'}</dd></div>
+  </dl>
+  <div class="obs-foot">线路：{a.lines}。来源：{a.source}，核实于 {a.verifiedAt}，以官网结算页为准。</div>
+</section>

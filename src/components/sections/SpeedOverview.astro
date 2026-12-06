@@ -1,0 +1,52 @@
+---
+// 17 张测速截图的读数总表。放在 /ceping/。
+import { ranked } from '../../data/airports';
+import { SPEEDREAD, KIND } from '../../data/speedread';
+import SpeedReport from '../SpeedReport.astro';
+const main = ranked.find((a) => a.top && a.speedtest);
+const shots = ranked.filter((a) => a.speedtest && SPEEDREAD[a.slug]);
+---
+  <section id="cesu">
+    <h2>{shots.length} 家梯子的测速截图读数</h2>
+    <p>下面是本站自己保留的 {shots.length} 张测速截图里的读数，由编辑对着原图逐行读出来。它和体验参考分不是一回事：体验参考分是别人打的分，这里是本站手里的截图上实际显示的数字。每家只测了一次，所以只写区间，不算平均值，也不据此排名次。</p>
+    {(['ss5', 'vless9'] as const).map((k) => (
+      <>
+        <h3>{k === 'ss5' ? '第一组' : '第二组'}：{KIND[k]}（{shots.filter((a) => SPEEDREAD[a.slug].kind === k).length} 家）</h3>
+        <div class="table-wrap read">
+          <table>
+            <thead><tr><th>梯子</th><th>测试日期</th><th>节点数</th><th>香港延迟</th><th>香港速度</th><th>日本速度</th><th>美国速度</th></tr></thead>
+            <tbody>
+              {shots.filter((a) => SPEEDREAD[a.slug].kind === k).map((a) => {
+                const sr = SPEEDREAD[a.slug];
+                const g = (r: string) => sr.regs.find((x) => x.r === r);
+                return (
+                  <tr>
+                    <td><a href={`/ceping/${a.slug}/`}>{a.name}</a></td>
+                    <td class="num">{a.speedtest!.testedAt.slice(5, 10)}</td>
+                    <td class="num">{sr.nodes}</td>
+                    <td>{g('香港')?.rtt}</td><td>{g('香港')?.spd}</td><td>{g('日本')?.spd}</td><td>{g('美国')?.spd}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+    <p class="meta">两组的测试工具、协议和后端带宽不同，不能跨组比较。「MB」是测速工具显示的单位。飞猫云那张图的平均速度一列显示异常，表里取的是最大速度。台湾、新加坡等地区的读数在各家测评页里。</p>
+    <h3>这些读数能看出什么</h3>
+    <ul>
+      <li><b>香港节点普遍整齐，差别主要在美国节点</b>。第一组 {shots.filter((a) => SPEEDREAD[a.slug].kind === 'ss5').length} 家里，光速云、SOGO云、二猫云、一翻云、全球云、飞猫云的美国节点和香港节点差距不大；U1S1、光年梯、可信云的美国节点只有香港的一小部分。常用美国节点（比如开 ChatGPT、Claude）的人，这一列比香港那一列更值得看。</li>
+      <li><b>延迟低不等于速度高</b>。灵猫网络的香港延迟是 13–18ms，速度却只有 18–33MB；第二组三家的香港延迟在 100ms 上下，速度反而最高。看网页、聊天主要看延迟，下载和看 4K 主要看速度。</li>
+      <li><b>同一地区内部也会差很多</b>。极连云的日本节点从 1MB 到 68MB 都有，星岛梦的台湾节点 4 个里有 2 个低于 15MB。买之后先把常用地区的节点挨个试一遍，挑两三个固定用。</li>
+      <li><b>冷门地区不要抱期望</b>。有土耳其、欧洲、泰国节点的几家，这些节点多数只有个位数到二十几 MB，还有测不出速度的，只能算连得上。</li>
+    </ul>
+    {main && (
+      <>
+        <h3>{main.name}的原始截图</h3>
+        <SpeedReport a={main} />
+      </>
+    )}
+    <p>其余 {shots.length - 1} 张原图和各地区的完整读数在各自的测评页里。截图只代表测试那一刻，说明见<a href="/fangfa/">测评方法</a>。</p>
+  </section>
+

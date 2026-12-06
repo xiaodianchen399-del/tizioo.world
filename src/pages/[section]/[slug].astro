@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE, SECTIONS } from '../../site';
+import { posts, bySection } from '../../lib/posts';
+import { articleLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { section: p.section, slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const s = SECTIONS[p.section];
+const related = bySection(p.section).filter((x) => x.slug !== p.slug).slice(0, 4);
+const Content = p.Content;
+---
+<Base
+  title={`${p.title} | ${SITE.name}`}
+  description={p.description}
+  ogType="article"
+  published={p.date}
+  modified={p.updated ?? p.date}
+  crumbs={[{ label: s.label, href: `/${p.section}/` }, { label: p.title, href: p.url }]}
+  jsonld={[articleLd(p)]}
+>
+  <article class="prose">
+    <h1>{p.title}</h1>
+    <p class="meta">
+      发布于 <time datetime={p.date}>{p.date}</time>
+      {p.updated && <> · 更新于 <time datetime={p.updated}>{p.updated}</time></>}
+    </p>
+    <Content />
+  </article>
+
+  {related.length > 0 && (
+    <section>
+      <h2>相关{s.label}</h2>
+      <ul>{related.map((r) => <li><a href={r.url}>{r.title}</a></li>)}</ul>
+    </section>
+  )}
+  <section>
+    <h2>下一步</h2>
+    <p>看完可以回到 <a href="/tizi/">{SITE.year} 梯子推荐总表</a>挑一家，懂行的看<a href="/">机场推荐</a>，逐家细看去<a href="/ceping/">梯子测评</a>。</p>
+  </section>
+</Base>

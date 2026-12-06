@@ -1,0 +1,35 @@
+---
+// 全部套餐表。数据来自第三方公开资料，表下写明来源、日期和交叉核对结果。
+import type { Airport } from '../data/airports';
+interface Props { a: Airport; compact?: boolean }
+const { a, compact = false } = Astro.props;
+const src = a.planSrc!;
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ''));
+const unit = (p: (typeof a.plans)[number]) =>
+  p.type === '年付' ? `折合约 ¥${fmt(p.perMonth!)}/月` : p.gb ? `约 ¥${(p.price / p.gb).toFixed(3)}/GB` : '—';
+const agree = src.check.filter(([, ok]) => ok).map(([n]) => n);
+const differ = src.check.filter(([, ok]) => !ok).map(([n]) => n);
+---
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>套餐</th><th>类型</th><th>价格</th><th>流量</th><th>折算</th>{!compact && <th>其他周期</th>}</tr></thead>
+    <tbody>
+      {a.plans.map((p) => (
+        <tr>
+          <td>{p.name}</td><td>{p.type}</td>
+          <td>¥{fmt(p.price)}{p.type === '月付' ? '/月' : p.type === '年付' ? '/年' : ' 一次性'}</td>
+          <td>{p.flow}</td><td>{unit(p)}</td>
+          {!compact && <td style="white-space:normal">{p.others.length ? p.others.join(' · ') : '—'}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+{!compact && (
+  <p class="meta">
+    套餐表整理自第三方公开资料（<a href={src.url} target="_blank" rel="nofollow noopener">{src.name}</a>，{src.date}），不是本站实测，也未经本站核实，可能已过期，以官网结算页为准。
+    {agree.length > 0 && ` 月付价格与${agree.join('、')}的公开资料一致。`}
+    {differ.length > 0 && ` 与${differ.join('、')}的公开资料有出入。`}
+    {a.dataFrom === 'own' && !a.entryInPlans && ` 本站品牌资料里的入门价（${a.plan}）在这张表里没有对应档位，两份资料不一致。`}
+  </p>
+)}

@@ -1,0 +1,45 @@
+---
+// 服务可用性：品牌说法、第三方标注、本站实测分三栏。本站没有做解锁测试，实测一栏全部是 Not Tested。
+import type { Airport } from '../data/airports';
+import { THIRD } from '../data/thirdparty';
+interface Props { a: Airport }
+const { a } = Astro.props;
+const u = a.unlock;
+const vendorAi = /AI/.test(u) && !/AI 未提供/.test(u) && !/^(品牌|第三方)资料未提供/.test(u);
+const vendorStream = /流媒体|视频/.test(u) && !/^(品牌|第三方)资料未提供/.test(u);
+const marks = THIRD[a.slug]?.marks ?? [];
+const tp = (name: string) => {
+  const m = marks.find((x) => x.name === name);
+  if (!m) return null;
+  const yes = [m.jg === true && '机场GitHub', m.yz === true && '优质梯子'].filter(Boolean) as string[];
+  const seen = m.jg !== null || m.yz !== null;
+  return yes.length ? `${yes.join('、')}标注支持` : seen ? '未标注' : null;
+};
+const rows: [string, string, boolean][] = [
+  ['ChatGPT', 'AI', vendorAi], ['Claude', 'AI', vendorAi], ['Gemini', 'AI', vendorAi],
+  ['Netflix', '流媒体', vendorStream], ['Disney+', '流媒体', vendorStream], ['YouTube', '流媒体', vendorStream],
+];
+---
+<section class="obs" style={`--acc:${a.accent ?? '#4f9cf9'}`} aria-label={`${a.name}服务可用性`}>
+  <div class="obs-head">
+    <div class="obs-title"><small>Service Availability Matrix</small>{a.name} · AI 与流媒体</div>
+  </div>
+  <table>
+    <thead><tr><th>服务</th><th>类别</th><th>品牌说法</th><th>第三方标注</th><th>本站实测</th></tr></thead>
+    <tbody>
+      {rows.map(([name, kind, claimed]) => {
+        const t = tp(name);
+        return (
+          <tr>
+            <th scope="row">{name}</th>
+            <td>{kind}</td>
+            <td>{claimed ? <span class="badge vendor">称覆盖该场景</span> : <span class="badge untested">未提供</span>}</td>
+            <td>{t === null ? <span class="badge untested">没有资料</span> : /支持/.test(t) ? <span class="badge measured">{t}</span> : <span class="badge untested">{t}</span>}</td>
+            <td><span class="badge untested">Not Tested</span></td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <div class="obs-foot">品牌资料原文：{u}。第三方标注来自其他网站的公开页面，本站没有核实。解锁状态会随节点 IP 和平台策略变化，下单后请用月付自己验证。</div>
+</section>

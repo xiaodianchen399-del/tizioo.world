@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import { SITE, NAV, MORE, CATS, FOOTER_INFO } from '../site';
+import { TOPICS } from '../data/topics';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: { label: string; href: string }[];
+  jsonld?: object[];
+  noindex?: boolean;
+  ogType?: string;
+  overlay?: boolean; // 头部透明叠在主视觉上（首页用）
+  published?: string; // 文章类页面的发布日期
+  modified?: string; // 最近更新日期
+  keywords?: string; // 关键词标签；不传就按标题里的主词自动生成
+}
+const { title, description: rawDesc, crumbs = [], jsonld = [], noindex = false, ogType = 'website', overlay = false, published, modified, keywords } = Astro.props;
+// 主词 = 标题里第一个标点或年份之前的部分，也就是这一页想吃的词。
+// 描述必须以主词开头（搜索结果里标题和描述都会把搜索词标红）；太短的描述补上站名和更新月份。
+const bare = title.replace(/\s*[|｜]\s*[^|｜]*$/, '');
+const mainKw = bare.split(/[（(：:？?，,]| 20\d\d/)[0].trim();
+const [uy, um] = SITE.updated.split('-');
+let description = rawDesc;
+if (mainKw && mainKw.length <= 20 && !rawDesc.slice(0, mainKw.length + 10).includes(mainKw)) description = `${mainKw}${/[？?]/.test(bare.slice(mainKw.length, mainKw.length + 1)) ? '？' : '：'}${rawDesc}`;
+if (description.length < 70) description = `${description.replace(/[。.]$/, '')}。${SITE.fullName}整理，${uy}年${Number(um)}月更新。`;
+const kwTag = keywords ?? (mainKw && mainKw.length <= 20 ? `${mainKw},${SITE.year}${mainKw},${SITE.fullName}` : SITE.fullName);
+const path = Astro.url.pathname;
+const canonical = new URL(path, SITE.url).href;
+const isHome = path === '/';
+
+const trail = isHome ? [] : [{ label: '首页', href: '/' }, ...crumbs];
+const crumbLd = trail.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: trail.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.label,
+        item: new URL(c.href, SITE.url).href,
+      })),
+    }
+  : null;
+const lds = [...jsonld, crumbLd].filter(Boolean);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={kwTag} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {SITE.bingVerify && <meta name="msvalidate.01" content={SITE.bingVerify} />}
+    <meta name="author" content={SITE.author.name || SITE.fullName} />
+    {published && <meta property="article:published_time" content={published} />}
+    {(modified ?? published) && <meta property="article:modified_time" content={modified ?? published} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={new URL('/hero.jpg', SITE.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {overlay && <link rel="preload" as="image" href="/hero.jpg" fetchpriority="high" />}
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.fullName} href="/rss.xml" />
+    {lds.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到正文</a>
+    <header class:list={['site-head', { overlay }]}>
+      <div class="wrap">
+        <a class="logo" href="/" aria-label={`${SITE.fullName} 首页`}>Tizi<span>oo</span></a>
+        <nav class="nav" aria-label="主导航">
+          {NAV.map((n) => (
+            <a href={n.href} aria-current={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <slot name="hero" />
+
+    <main id="main">
+      <div class="wrap">
+        {trail.length > 0 && (
+          <nav class="crumbs" aria-label="面包屑">
+            {trail.map((c, i) => (
+              <>
+                {i > 0 && ' / '}
+                {i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span>{c.label}</span>}
+              </>
+            ))}
+          </nav>
+        )}
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="cols">
+          <nav aria-label="栏目">
+            <h2>栏目</h2>
+            <ul>{[...NAV, ...MORE].map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+          </nav>
+          {path.startsWith('/jichang/') ? (
+            <nav aria-label="按需求选机场">
+              <h2>按需求选机场</h2>
+              <ul>{CATS.map((c) => <li><a href={`/jichang/${c.slug}/`}>{c.keyword}</a></li>)}</ul>
+            </nav>
+          ) : (
+            <nav aria-label="按需求选梯子">
+              <h2>按需求选梯子</h2>
+              <ul>{TOPICS.map((t) => <li><a href={`/changjing/${t.slug}/`}>{t.kw}</a></li>)}</ul>
+            </nav>
+          )}
+          <nav aria-label="网站信息">
+            <h2>网站信息</h2>
+            <ul>
+              {FOOTER_INFO.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+              <li><a href="/sitemap.xml">Sitemap</a></li>
+              <li><a href="/rss.xml">RSS</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p class="legal">
+          © {SITE.year} {SITE.fullName}。本站内容仅供网络技术学习与信息参考，请遵守所在地法律法规。部分链接为推广链接，详见<a href="/pilu/">推广披露</a>。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

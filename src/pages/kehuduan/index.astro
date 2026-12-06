@@ -1,0 +1,144 @@
+---
+// 承接「梯子软件」：软件和梯子的关系、按系统选哪个、怎么下载安装、三个开关、哪些不要碰、连不上怎么查。
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import GuideHead from '../../components/GuideHead.astro';
+import GuideAside from '../../components/GuideAside.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import KehuduanMore from '../../components/sections/KehuduanMore.astro';
+import { SITE } from '../../site';
+import { clients } from '../../data/clients';
+import { filled } from '../../data/airports';
+import { faqLd, articleLd } from '../../lib/seo';
+
+const [y, m, d] = SITE.updated.split('-');
+const day = `${y}年${Number(m)}月${Number(d)}日`;
+const title = `梯子软件（${day}更新）：${clients.length} 款梯子软件哪个好用，电脑手机怎么下载安装 | ${SITE.name}`;
+const description = `梯子软件：Clash Verge、v2rayN、小火箭、Clash Meta 等 ${clients.length} 款梯子软件按 Windows、Mac、iPhone、安卓对比，附官方下载地址、安装步骤、系统代理和 TUN 模式的区别、哪些梯子软件不要装，以及连不上时的排查顺序。`;
+const own = filled.filter((a) => /自研|专属/.test(a.clientNote ?? ''));
+const faq = [
+  { q: '梯子软件哪个好用？', a: '电脑用 Clash Verge Rev，iPhone 用 Shadowrocket（小火箭），安卓用 Clash Meta for Android。这三款用的人最多，出了问题也最容易搜到解决办法。' },
+  { q: '梯子软件和梯子是什么关系？', a: '梯子（服务商）给你节点和订阅地址，梯子软件是把订阅用起来的工具。两者分开：换一家梯子不用换软件，把新的订阅地址导进去就行。' },
+  { q: '梯子软件是免费的吗？', a: '电脑和安卓上的主流梯子软件都是开源免费的。iPhone 上的 Shadowrocket 要在非国区 App Store 花约 3 美元购买，买一次一直能用。软件免费不等于节点免费，节点要另外订阅。' },
+  { q: '只装梯子软件能翻墙吗？', a: '不能。软件本身不带节点，装好之后还要导入一条订阅地址才能用。没有订阅的先看梯子推荐。' },
+  { q: '为什么强调只从官方渠道下载？', a: '搜索「Clash 下载」排在前面的不少是仿冒站，安装包可能被动过手脚。开源软件只认 GitHub 官方仓库的发布页，本页的下载链接都指向那里。' },
+  { q: 'iPhone 国区下载不了小火箭怎么办？', a: '需要一个非国区的 Apple ID 登录 App Store 购买下载。别人给的共享账号只登 App Store，不要登进 iCloud。' },
+  { q: '梯子软件开着会不会拖慢国内网站？', a: '默认的规则模式不会：国内网站直连，只有海外网站才走节点。开成全局模式才会全部绕一圈。' },
+  { q: 'Clash 和 Clash Verge、Clash Meta 是什么关系？', a: 'Clash 最早是一个内核，原版已经停止更新。现在大家用的是它的后继内核 mihomo（也叫 Clash Meta），Clash Verge Rev、Clash Meta for Android 是套在这个内核外面的图形界面。' },
+  { q: '梯子软件电脑和手机能用同一个订阅吗？', a: '能。同一条订阅地址可以导入电脑和手机上的不同软件，只要不超过套餐写的设备数。' },
+  { q: '梯子软件需要一直开着吗？', a: '可以一直开。规则模式下国内网站直连，不扣流量也不变慢。不用的时候关掉系统代理就行，不必退出软件。' },
+  { q: '梯子软件会不会有病毒？', a: '从官方发布页下载的开源软件可以放心。有风险的是搜索结果里的同名下载站和别人打包的「一键版」。' },
+  { q: '浏览器能用，游戏和别的软件不行怎么办？', a: '这些程序不读取系统代理，要在梯子软件里打开 TUN 模式，让它接管整台电脑的流量。' },
+];
+const toc: [string, string][] = [['#shi-shenme', '梯子软件是什么'], ['#duibi', '按系统怎么选'], ['#anzhuang', '怎么下载安装'], ['#fen-xitong', '分系统详解'], ['#an-xuqiu', '按需求选'], ['#gainian', '六个词'], ['#zi-yan', '通用软件和自研客户端'], ['#gengxin', '更新和安全'], ['#jiemian', '界面每一页干什么'], ['#kaiguan', '三个开关'], ['#bie-peng', '不要装的几类'], ['#lian-bu-shang', '连不上怎么查'], ['#wenda', '常见问题']];
+---
+<Base keywords="梯子软件,梯子软件哪个好用,梯子软件下载,翻墙软件,Clash Verge,小火箭,v2rayN" title={title} description={description} ogType="article" published="2026-12-03" modified={SITE.updated} crumbs={[{ label: '梯子软件', href: '/kehuduan/' }]} jsonld={[articleLd({ title, description, url: '/kehuduan/', date: '2026-12-03', updated: SITE.updated }), faqLd(faq)]}>
+  <div class="guide">
+  <div class="guide-main">
+  <GuideHead h1={`梯子软件：${clients.length} 款哪个好用，电脑手机怎么下载安装`} answer="电脑装 Clash Verge Rev，iPhone 装 Shadowrocket（小火箭），安卓装 Clash Meta for Android，再导入一条订阅地址就能用。梯子软件本身免费、不带节点，下载只认官方发布页。" stats={[{ n: `${clients.length} 款`, l: '收录的梯子软件' }, { n: '4 种', l: '系统：Windows、Mac、iPhone、安卓' }, { n: `${own.length} 家`, l: '梯子有自研客户端' }, { n: '官方', l: '下载链接全部指向发布页' }]} points={['梯子软件只是工具，不带节点，还要有一条订阅地址', '换一家梯子不用换软件，把新的订阅导进去就行', '搜索结果里的同名下载站不要用，只认 GitHub 发布页']} />
+
+  <section id="shi-shenme" class="prose">
+    <h2>梯子软件是什么</h2>
+    <p>用梯子要两样东西：<strong>节点</strong>和<strong>软件</strong>。节点是梯子服务商提供的海外服务器，以一条订阅地址的形式给你；梯子软件装在你的电脑或手机上，负责把订阅里的节点用起来。</p>
+    <p>两样是分开的。软件大多免费、开源，换一家梯子不用重装，把新的订阅地址导进去就行。反过来，只装软件不买订阅是用不了的。</p>
+    <p>还有一种情况：{own.length} 家梯子有自己做的客户端（{own.slice(0, 5).map((a) => a.name).join('、')}等），下载后用账号登录就能连，不用导入订阅。它和下面这些通用软件用的是同一批节点，速度没有区别，只是省了一步。</p>
+  </section>
+
+  <section id="duibi">
+    <h2>梯子软件按系统怎么选</h2>
+    <p>先看自己的设备是什么系统，对着表选一个就够，不用都装。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>梯子软件</th><th>支持系统</th><th>内核</th><th>适合谁</th><th>官方下载</th></tr></thead>
+        <tbody>
+          {clients.map((c) => (
+            <tr>
+              <td><a href={`/kehuduan/${c.slug}/`}>{c.name}</a></td>
+              <td>{c.platforms}</td>
+              <td>{c.core}</td>
+              <td>{c.fit}</td>
+              <td><a href={c.official} target="_blank" rel="nofollow noopener">{c.officialLabel}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="apps">
+      {clients.map((c) => (
+        <article class="app">
+          <h3><a href={`/kehuduan/${c.slug}/`}>{c.name}</a></h3>
+          <div class="app-os">{c.platforms.split(' / ').map((x) => <span>{x}</span>)}</div>
+          <p>{c.summary}</p>
+          <p class="app-fit">适合：{c.fit} · 内核 {c.core}</p>
+          <p class="app-btns"><a class="btn" href={c.official} target="_blank" rel="nofollow noopener">官方下载 ↗</a><a class="btn ghost" href={`/kehuduan/${c.slug}/`}>怎么用</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="anzhuang">
+    <h2>梯子软件怎么下载安装</h2>
+    <p>四种设备的装法不一样，难点也不一样。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>设备</th><th>装哪个</th><th>怎么装</th><th>容易卡在哪</th><th>图文教程</th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td>Clash Verge Rev</td><td>到官方发布页下载 .exe 安装包，一路下一步</td><td>系统弹出安全提示，选「仍要运行」</td><td><a href="/jiaocheng/clash-verge-daoru-dingyue/">Clash Verge 导入订阅</a></td></tr>
+          <tr><td>Mac</td><td>Clash Verge Rev</td><td>下载 .dmg，按芯片选 Apple 芯片版或 Intel 版</td><td>提示「无法打开」，到系统设置的隐私与安全性里点允许</td><td><a href="/jiaocheng/clash-verge-daoru-dingyue/">Clash Verge 导入订阅</a></td></tr>
+          <tr><td>iPhone / iPad</td><td>Shadowrocket</td><td>用非国区 Apple ID 登录 App Store 购买下载</td><td>国区商店搜不到，必须换区账号</td><td><a href="/jiaocheng/xiaohuojian-daoru-dingyue/">小火箭添加订阅</a></td></tr>
+          <tr><td>安卓</td><td>Clash Meta for Android</td><td>到官方发布页下载 APK 直接安装</td><td>手机拦截安装，临时允许「安装未知应用」</td><td><a href="/jiaocheng/anzhuo-clash-meta/">安卓 Clash Meta 教程</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>装好之后的步骤都一样：复制梯子后台的订阅地址，粘贴到软件里导入，选一个节点，打开连接。</p>
+  </section>
+
+  <KehuduanMore />
+
+  <section id="kaiguan">
+    <h2>梯子软件里要懂的三个开关</h2>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>开关</th><th>管什么</th><th>什么时候开</th></tr></thead>
+        <tbody>
+          <tr><td>系统代理</td><td>让浏览器和大部分软件走梯子</td><td>平时一直开着</td></tr>
+          <tr><td>TUN 模式</td><td>接管整台设备的流量，包括不认系统代理的程序</td><td>游戏、命令行工具连不上时再开，见<a href="/jiaocheng/xitong-daili-tun/">系统代理和 TUN 模式</a></td></tr>
+          <tr><td>规则 / 全局</td><td>规则模式：国内直连、海外走节点；全局模式：全部走节点</td><td>默认用规则；某个海外网站打不开时临时切全局试一下</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="bie-peng" class="prose">
+    <h2>这几类梯子软件不要装</h2>
+    <ul>
+      <li><strong>搜索结果里的同名下载站</strong>：开源软件只有 GitHub 发布页是官方的，带「官网」「中文版」「破解版」字样的下载站都不是。</li>
+      <li><strong>已经停止更新的老软件</strong>：比如原版 Clash for Windows，不再维护，新协议也不支持，换成 Clash Verge Rev。</li>
+      <li><strong>来路不明的「免费翻墙神器」</strong>：自带节点、不用订阅、还要很多权限的那种，风险见<a href="/mianfei/">免费梯子</a>。</li>
+      <li><strong>别人打包好的「一键版」</strong>：里面加了什么你不知道，自己从官方下载、自己导入订阅最稳妥。</li>
+    </ul>
+  </section>
+
+  <section id="lian-bu-shang">
+    <h2>梯子软件连不上，按这个顺序查</h2>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>现象</th><th>多半是什么原因</th><th>怎么办</th></tr></thead>
+        <tbody>
+          <tr><td>订阅导入失败</td><td>订阅地址复制不完整，或地址本身被墙</td><td>重新复制；开着旧节点再更新。见<a href="/jiaocheng/dingyue-gengxin-shibai/">订阅更新失败排查</a></td></tr>
+          <tr><td>节点全部超时</td><td>套餐到期、流量用完，或软件版本太旧</td><td>登录梯子后台看到期时间和流量；把软件升到最新版</td></tr>
+          <tr><td>能连但很慢</td><td>选的节点人多，或者正好是晚高峰</td><td>换一个地区的节点。见<a href="/jiaocheng/jiedian-zenme-xuan/">节点怎么选</a></td></tr>
+          <tr><td>浏览器行，别的软件不行</td><td>那个软件不读系统代理</td><td>打开 TUN 模式</td></tr>
+          <tr><td>开了之后国内网站也慢</td><td>开成了全局模式</td><td>切回规则模式</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>软件装好了还没有订阅的，看 <a href="/tizi/">{SITE.year} 梯子推荐</a>；每款软件的详细用法在<a href="/jiaocheng/">使用教程</a>。</p>
+  </section>
+
+  <div id="wenda"><Faq items={faq} heading="梯子软件常见问题" /></div>
+  <CtaBand />
+  </div>
+  <GuideAside toc={toc} />
+  </div>
+</Base>

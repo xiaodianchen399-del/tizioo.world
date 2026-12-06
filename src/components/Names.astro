@@ -1,0 +1,7 @@
+---
+// 一串带测评链接的品牌名，用顿号分隔
+import type { Airport } from '../data/airports';
+interface Props { list: Airport[] }
+const { list } = Astro.props;
+---
+{list.map((a, i) => <>{i > 0 && '、'}<a href={`/ceping/${a.slug}/`}>{a.name}</a></>)}

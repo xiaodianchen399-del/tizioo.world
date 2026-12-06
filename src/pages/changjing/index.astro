@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site';
+import { TOPICS } from '../../data/topics';
+import { filled } from '../../data/airports';
+const title = `梯子专题 ${SITE.year}：月付、学生、安卓、苹果手机、电脑、不限时梯子怎么选 | ${SITE.name}`;
+const description = `梯子专题合集：按付款方式、人群和设备分别整理月付梯子、学生梯子、安卓梯子、苹果手机梯子、电脑梯子和不限时梯子，每个专题写明入选规则和注意事项。`;
+---
+<Base title={title} description={description} crumbs={[{ label: '梯子专题', href: '/changjing/' }]}>
+  <h1>梯子专题</h1>
+  <p class="lead">同一批梯子，换一个角度挑。每个专题都写明了入选规则，名单随资料更新。</p>
+  <section>
+    <h2>全部专题（{TOPICS.length} 个）</h2>
+    <div class="grid">
+      {TOPICS.map((t) => (
+        <a class="card" href={`/changjing/${t.slug}/`}><h3>{t.kw}</h3><p>{t.lead}</p><p>{filled.filter(t.pick).length} 家入选</p></a>
+      ))}
+    </div>
+  </section>
+  <section>
+    <h2>不知道从哪个专题看起？</h2>
+    <p>直接看 <a href="/tizi/">{SITE.year} 梯子推荐总表</a>，那里有全部品牌的顺序、价格和选法。按线路和协议细比的在<a href="/">机场推荐</a>。</p>
+  </section>
+</Base>

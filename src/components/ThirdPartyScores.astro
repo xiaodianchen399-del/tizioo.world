@@ -1,0 +1,36 @@
+---
+// 测评页里的第三方评分与测速报告信息。逐条标明来源，不和本站的数据评分混在一起。
+import type { Airport } from '../data/airports';
+import { THIRD } from '../data/thirdparty';
+import { expOf } from '../lib/exp';
+interface Props { a: Airport }
+const { a } = Astro.props;
+const t = THIRD[a.slug];
+const e = expOf(a.slug);
+const rows = [
+  t?.jg && { name: '机场GitHub', s: t.jg },
+  t?.yz && { name: '优质梯子', s: t.yz },
+].filter(Boolean) as { name: string; s: { speed: number; stability: number; unlock: number; url: string } }[];
+---
+{e && (
+  <section class="obs" style={`--acc:${a.accent ?? '#4f9cf9'}`} aria-label={`${a.name}第三方评分`}>
+    <div class="obs-head">
+      <div class="obs-title"><small>Third-party Ratings</small>{a.name} · 体验参考分 <b style="color:var(--acc)">{e.total.toFixed(1)}</b> / 10</div>
+      <span class="sp"></span><span class="badge vendor">第三方评分 · 非本站测试</span>
+    </div>
+    <table>
+      <thead><tr><th>来源</th><th>速度</th><th>稳定性</th><th>解锁</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr><th scope="row"><a href={r.s.url} target="_blank" rel="nofollow noopener">{r.name}</a></th><td class="num">{r.s.speed.toFixed(1)}</td><td class="num">{r.s.stability.toFixed(1)}</td><td class="num">{r.s.unlock.toFixed(1)}</td></tr>
+        ))}
+        {rows.length > 1 && <tr class="me"><th scope="row">平均</th><td class="num">{e.speed.toFixed(1)}</td><td class="num">{e.stability.toFixed(1)}</td><td class="num">{e.unlock.toFixed(1)}</td></tr>}
+      </tbody>
+    </table>
+    <div class="obs-foot">
+      {t?.jg && <>机场GitHub 引用的测速报告：{t.jg.note}；报告中的速度 {t.jg.peak}{t.jg.latency && `，延迟 ${t.jg.latency}`}。该站注明报告不是它独立测试的。</>}
+      {t?.yz && <> 优质梯子的分数是该站站长自述的打分。</>}
+      这些分数本站没有核实，两个来源差别较大时以你自己月付试用为准。
+    </div>
+  </section>
+)}

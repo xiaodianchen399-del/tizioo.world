@@ -1,0 +1,25 @@
+---
+// 推广链接的站内跳转页：/go/<slug>/ 。页面本身不收录，robots.txt 里也禁止抓取。
+// 这样各页面上不直接出现几十个指向站外的推广链接，换链接也只需改 airports.ts。
+import { airports } from '../../data/airports';
+export function getStaticPaths() {
+  return airports.filter((a) => a.url).map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>正在前往{a.name}官网…</title>
+    <meta http-equiv="refresh" content={`0;url=${a.url}`} />
+    <script is:inline define:vars={{ u: a.url }}>location.replace(u);</script>
+  </head>
+  <body style="font:16px/1.8 -apple-system,'PingFang SC',sans-serif;padding:40px 20px;text-align:center">
+    <p>正在前往{a.name}官网（推广链接）…</p>
+    <p><a href={a.url} rel="sponsored nofollow noopener">没有自动跳转？点这里</a></p>
+  </body>
+</html>

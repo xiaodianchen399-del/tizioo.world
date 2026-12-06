@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE } from '../../site';
+import { ranked } from '../../data/airports';
+import { faqLd } from '../../lib/seo';
+
+const list = ranked.filter((a) => a.coupon);
+const title = `机场优惠码 ${SITE.year}：${list.length} 家机场折扣码汇总（每月核对）| ${SITE.name}`;
+const description = `机场优惠码汇总：整理当前可用的机场折扣码与适用套餐，每月核对有效性，并说明优惠码的使用方法与常见失效原因。`;
+
+const faq = [
+  { q: '机场优惠码怎么用？', a: '在机场官网选好套餐，进入结算页后在「优惠码」输入框填入并点击验证，价格更新后再付款。' },
+  { q: '优惠码提示无效怎么办？', a: '常见原因是已过期、仅限新用户或仅限特定周期的套餐。可以换成月付或季付再试，仍无效说明活动已结束。' },
+  { q: '为了折扣买年付划算吗？', a: '不建议。年付折扣再大，也抵不过机场中途停运的风险。先月付验证，稳定用了几个月再考虑更长周期。' },
+];
+---
+<Base title={title} description={description} crumbs={[{ label: '优惠码', href: '/youhuima/' }]} noindex={list.length === 0} jsonld={[faqLd(faq)]}>
+  <h1>机场优惠码汇总</h1>
+  <p class="lead">这里整理本站收录机场当前可用的优惠码。优惠码随时可能失效，以结算页显示的价格为准。</p>
+  <p class="meta">最近核对：<time datetime={SITE.updated}>{SITE.updated}</time></p>
+
+  <section>
+    <h2>当前可用的机场优惠码</h2>
+    {list.length === 0 && <p class="notice">还没有录入优惠码，页面暂时设为 noindex。在 src/data/airports.ts 里给机场填上 coupon 即可。</p>}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>机场</th><th>优惠码</th><th>优惠内容</th><th>入门套餐</th><th></th></tr></thead>
+        <tbody>
+          {list.map((a) => (
+            <tr>
+              <td><a href={`/ceping/${a.slug}/`}>{a.name}</a></td>
+              <td><code>{a.coupon!.code}</code></td>
+              <td>{a.coupon!.note}</td>
+              <td>{a.plan}</td>
+              <td><a href={a.go} target="_blank" rel="sponsored nofollow noopener">去使用</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p>还没决定买哪家，先看 <a href="/tizi/">{SITE.year} 梯子推荐总表</a>，或按价格档位对比的<a href="/">机场推荐</a>。</p>
+
+  <Faq items={faq} heading="机场优惠码常见问题" />
+</Base>

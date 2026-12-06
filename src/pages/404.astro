@@ -1,0 +1,20 @@
+---
+// 找不到页面时显示：给出主要入口，不让访客和爬虫走进死胡同。
+import Base from '../layouts/Base.astro';
+import { SITE, NAV } from '../site';
+import { ranked } from '../data/airports';
+---
+<Base title={`页面不存在 | ${SITE.name}`} description="这个地址没有内容，可能是链接写错了或页面已经搬走。可以从机场推荐、梯子推荐、测评和价格对比继续看。" noindex>
+  <h1>这个页面不存在</h1>
+  <p class="lead">地址可能写错了，或者页面已经搬走。下面是本站的主要入口。</p>
+  <section>
+    <h2>从这里继续</h2>
+    <div class="grid">
+      {NAV.map((n) => <a class="card" href={n.href}><h3>{n.label}</h3><p>{n.intent}</p></a>)}
+    </div>
+  </section>
+  <section>
+    <h2>推荐前五</h2>
+    <p>{ranked.slice(0, 5).map((a) => <a class="tag" href={`/ceping/${a.slug}/`}>{a.name}</a>)}</p>
+  </section>
+</Base>

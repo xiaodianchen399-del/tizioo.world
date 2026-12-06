@@ -1,0 +1,29 @@
+---
+// 一张排行表：默认显示前 top 行，其余收在「展开全部」里（内容仍在页面里）。
+interface Row { slug: string; name: string; cells: string[] }
+// links=false：品牌名不带链接（同一页已经有榜单链接时用，避免一页堆几百个重复链接）
+interface Props { head: string[]; rows: Row[]; top?: number; links?: boolean }
+const { head, rows, top = 10, links = true } = Astro.props;
+const first = rows.slice(0, top);
+const rest = rows.slice(top);
+---
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>名次</th><th>梯子</th>{head.map((h) => <th>{h}</th>)}</tr></thead>
+    <tbody>
+      {first.map((r, i) => <tr><td>{i + 1}</td><td>{links ? <a href={`/ceping/${r.slug}/`}>{r.name}</a> : r.name}</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+    </tbody>
+  </table>
+</div>
+{rest.length > 0 && (
+  <details class="more-rows">
+    <summary>展开第 {top + 1} 到 {rows.length} 名</summary>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          {rest.map((r, i) => <tr><td>{top + i + 1}</td><td>{links ? <a href={`/ceping/${r.slug}/`}>{r.name}</a> : r.name}</td>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+  </details>
+)}

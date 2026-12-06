@@ -1,0 +1,154 @@
+---
+// 新手入门栏目首页的扩充内容：为什么叫梯子、和代理/VPN/机场/加速器逐个比、几个常见软件名是什么、能做什么、安不安全、手机和电脑的区别、线路协议入门、新手排障。
+// 这一页整页保留「机场」这个词（见 middleware），因为要讲清它和梯子的区别。
+import { filled } from '../../data/airports';
+---
+<section id="youlai" class="prose">
+  <h2>为什么叫「梯子」</h2>
+  <p>把网络访问限制比作一堵墙，能帮你翻过去的工具就被叫成梯子。这个说法是口口相传出来的，没有谁规定过它指哪种技术，所以「梯子」「翻墙」「科学上网」「挂梯子」说的都是同一件事：让设备通过一台海外服务器去访问网站。</p>
+  <p>正因为是口语，不同的人说「梯子」时指的东西不一样。有人指的是软件（比如 Clash），有人指的是服务（比如某家机场），有人指的是一个节点。看教程时先分清对方说的是哪一个，能少走很多弯路。</p>
+</section>
+
+<section id="zhuge">
+  <h2>梯子和代理、VPN、机场、加速器，逐个说清</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>词</th><th>它是什么</th><th>和梯子的关系</th><th>容易搞混的地方</th></tr></thead>
+      <tbody>
+        <tr><td>代理</td><td>一种技术：让一台服务器替你转发请求</td><td>梯子的底层做法</td><td>代理是技术名词，梯子是它的俗称</td></tr>
+        <tr><td>VPN</td><td>另一种技术，把设备的全部流量加密送到远端</td><td>梯子的一种，多以品牌 App 的形式出现</td><td>很多人把所有梯子都叫 VPN，其实机场用的不是 VPN 技术</td></tr>
+        <tr><td>机场</td><td>卖节点订阅的服务商</td><td>现在最常见的一种梯子</td><td>机场是「卖服务的」，不是软件</td></tr>
+        <tr><td>节点</td><td>机场提供的一台台海外服务器</td><td>梯子里真正干活的部分</td><td>节点像飞机航线，所以卖节点的被叫成机场</td></tr>
+        <tr><td>加速器</td><td>多指给游戏降延迟的工具</td><td>不算梯子，一般不能用来看网页</td><td>有些梯子为了好听也自称加速器</td></tr>
+        <tr><td>客户端</td><td>装在设备上的软件，如 Clash Verge、小火箭</td><td>用梯子要用到的工具</td><td>软件本身不带节点</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ruanjian-ming" class="prose">
+  <h2>Clash、小火箭、v2rayN 这些名字是什么</h2>
+  <p>新手最常见的困惑是：别人说「下个 Clash 就能翻墙」，自己装了却上不了网。原因是这些名字都是<strong>客户端</strong>，不带节点。</p>
+  <ul>
+    <li><strong>Clash</strong>：最早是一个代理内核，原版已停止更新。现在说的 Clash 多半指用了它后继内核的图形软件，比如 Clash Verge Rev。</li>
+    <li><strong>Mihomo（Clash Meta）</strong>：Clash 的后继内核，支持更多新协议。你不会直接用到它，它藏在 Clash Verge Rev、Clash Meta for Android 里面。</li>
+    <li><strong>Shadowrocket（小火箭）</strong>：iPhone 和 iPad 上最常用的客户端，要用非国区 Apple ID 购买。</li>
+    <li><strong>v2rayN、v2rayNG</strong>：Windows 和安卓上的老牌客户端，用的是 Xray 内核。</li>
+    <li><strong>sing-box</strong>：新一代内核和客户端，支持的协议最全，配置稍复杂。</li>
+  </ul>
+  <p>它们的关系是：机场给你订阅地址，客户端读这条地址，内核负责真正连上节点。详细对比和下载见<a href="/kehuduan/">梯子软件</a>。</p>
+</section>
+
+<section id="nengzuo">
+  <h2>梯子能做什么，适合什么人</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>用途</th><th>对梯子的要求</th><th>一个月大概用多少流量</th></tr></thead>
+      <tbody>
+        <tr><td>查资料、看文档、用搜索引擎</td><td>很低，能连上就行</td><td>5GB 以内</td></tr>
+        <tr><td>用 ChatGPT、Claude 等 AI 工具</td><td>节点 IP 要干净，固定用一个地区</td><td>5GB 以内</td></tr>
+        <tr><td>看 YouTube、Netflix</td><td>晚上不卡，流量要够</td><td>1080p 每小时约 2GB</td></tr>
+        <tr><td>远程办公、访问海外的工作系统</td><td>稳定比快重要，要有备用</td><td>看工作内容</td></tr>
+        <tr><td>玩外服游戏</td><td>延迟低，客户端要支持 TUN 模式</td><td>不多，但对线路挑剔</td></tr>
+        <tr><td>下载大文件</td><td>速度快、流量单价低</td><td>按文件大小算</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>请在遵守所在地法律法规的前提下，把梯子用在学习、工作这类正当用途上。</p>
+</section>
+
+<section id="anquan" class="prose">
+  <h2>梯子安全吗：新手最关心的四个问题</h2>
+  <h3>梯子服务商能看到我的密码吗</h3>
+  <p>访问地址栏带锁的网站时看不到。服务商能看到的是你连了哪个节点、访问了哪些网站的域名、用了多少流量；网页里的内容和你输入的密码是加密的。不带锁的网站则可能被看到，所以不要在上面输入重要信息。</p>
+  <h3>用了梯子就匿名了吗</h3>
+  <p>不是。网站看不到你的真实 IP，但你登录的账号、浏览器里的记录照样能认出你。梯子解决的是「能不能访问」，不是匿名。</p>
+  <h3>订阅地址要不要保密</h3>
+  <p>要。订阅地址等同于账号，别人拿到就能用你的流量。不要截图发到群里，也不要粘贴到来路不明的「订阅转换」网站。怀疑泄露了，到用户中心重置订阅。</p>
+  <h3>银行和支付软件要不要关梯子</h3>
+  <p>默认的规则模式下，国内的银行、支付网站本来就是直连，不经过节点。如果你开了全局模式，做这类操作前切回规则模式或关掉代理。</p>
+</section>
+
+<section id="shouji-diannao">
+  <h2>手机和电脑上用梯子有什么不同</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>电脑</th><th>手机</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">常用软件</th><td>Clash Verge Rev、v2rayN</td><td>iPhone 用小火箭，安卓用 Clash Meta</td></tr>
+        <tr><th scope="row">怎么接管流量</th><td>默认只管读系统代理的软件，游戏要开 TUN</td><td>以 VPN 方式接管整台手机</td></tr>
+        <tr><th scope="row">最容易卡的地方</th><td>浏览器能用，别的软件不行</td><td>iPhone 下载不到客户端；安卓后台被省电杀掉</td></tr>
+        <tr><th scope="row">耗电和流量</th><td>不明显</td><td>一直开着会多耗一点电；用手机流量时注意别看视频</td></tr>
+        <tr><th scope="row">能不能共用一条订阅</th><td colspan="2">能，同一条订阅导入几台设备，不超过套餐的设备数就行</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="xianlu-rumen" class="prose">
+  <h2>线路和协议：看懂套餐页的最低知识</h2>
+  <p>套餐页上最常见的两类词是线路和协议。<strong>线路</strong>说的是数据走哪条路出去：直连最便宜，晚上容易慢；中转稳一些；IEPL、IPLC 专线不走公网出口，晚高峰受影响最小，也最贵。<strong>协议</strong>说的是客户端和节点之间怎么通信，常见的有 Shadowsocks、VMess、VLESS、Trojan、Hysteria2。</p>
+  <p>对新手来说，记住两点就够：线路决定晚上卡不卡，比协议重要；协议不用自己选，服务商给什么用什么，只要客户端是新版就行。本站收录的 {filled.length} 家里，资料标注专线的有 {filled.filter((a) => /IEPL|IPLC|专线/.test(a.lines)).length} 家。想深入看<a href="/baike/iepl-iplc/">专线是什么</a>和<a href="/baike/xieyi-duibi/">协议怎么看</a>。</p>
+</section>
+
+<section id="paizhang">
+  <h2>新手遇到问题先查哪里</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>现象</th><th>先查什么</th><th>去哪看</th></tr></thead>
+      <tbody>
+        <tr><td>装了软件但上不了外网</td><td>有没有导入订阅、有没有打开系统代理</td><td><a href="/jiaocheng/">使用教程</a></td></tr>
+        <tr><td>节点全部显示超时</td><td>套餐到期了没有、流量用完了没有</td><td>梯子的用户中心</td></tr>
+        <tr><td>白天好好的，晚上很卡</td><td>是不是晚高峰线路拥堵</td><td><a href="/bikeng/wanshang-ka/">晚上卡怎么办</a></td></tr>
+        <tr><td>能上 YouTube，打不开 ChatGPT</td><td>节点 IP 被这个服务限制了</td><td>换美国、日本节点，见<a href="/baike/yuansheng-ip/">原生 IP 是什么</a></td></tr>
+        <tr><td>流量掉得特别快</td><td>用了高倍率节点</td><td><a href="/baike/jichang-beilv/">倍率是什么</a></td></tr>
+        <tr><td>官网打不开</td><td>是被墙、临时故障，还是跑路</td><td><a href="/bikeng/">避坑预警</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="liangtiao-lu">
+  <h2>新手有两条路：买机场订阅，还是买品牌 VPN</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>路径一：机场订阅 + 通用客户端</th><th>路径二：品牌 VPN</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">上手步骤</th><td>买套餐、装客户端、导入订阅、选节点，四步</td><td>下载 App、登录、点连接，三步</td></tr>
+        <tr><th scope="row">每月花费</th><td>7 到 25 元起</td><td>通常更贵，多按年付</td></tr>
+        <tr><th scope="row">节点</th><td>几十个，自己选</td><td>按国家选，细节不透明</td></tr>
+        <tr><th scope="row">国内网站</th><td>默认直连，不受影响</td><td>多数要手动设置才能直连</td></tr>
+        <tr><th scope="row">付款</th><td>多数支持支付宝、微信</td><td>部分只支持外币卡</td></tr>
+        <tr><th scope="row">在国内连不连得上</th><td>为国内网络设计的</td><td>看品牌，不少连不上</td></tr>
+        <tr><th scope="row">适合</th><td>愿意花十分钟设置、长期用的人</td><td>完全不想设置、偶尔用的人</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>国内长期用的人大多走路径一，因为便宜、节点多、不影响国内网站。本站的<a href="/tizi/">梯子推荐</a>和<a href="/ceping/">测评</a>讲的都是路径一。</p>
+</section>
+
+<section id="feiyong" class="prose">
+  <h2>梯子的钱花在哪：套餐、流量和倍率</h2>
+  <p>机场的套餐页上有三个数字要看懂。<strong>价格</strong>分月付、年付和一次性的不限时流量包：年付小包折下来每月七八元，但要一次付一年；月付入门档十五到二十五元；不限时包一百元上下，流量不过期。<strong>流量</strong>是每月能用的数据量，用完就停或者限速，下个月重置。<strong>倍率</strong>是扣流量的比例：1 倍节点用 1GB 扣 1GB，2 倍节点用 1GB 扣 2GB。</p>
+  <p>所以同样标着 100GB 的两个套餐，如果一个全是 1 倍节点，另一个常用节点是 2 倍，实际能用的量差一倍。比价格时要把这三样放在一起看，具体怎么比见<a href="/duibi/">价格对比</a>和<a href="/baike/jichang-beilv/">倍率是什么</a>。</p>
+</section>
+
+<section id="xuexi-luxian">
+  <h2>梯子新手入门：按这个顺序看完就够了</h2>
+  <p>下面七篇把新手会遇到的概念讲全了，按顺序看，每篇十分钟。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>顺序</th><th>看哪篇</th><th>看完能明白什么</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><a href="/baike/tizi-shi-shenme/">梯子是什么</a></td><td>梯子、机场、VPN 的关系，为什么不等于匿名</td></tr>
+        <tr><td>2</td><td><a href="/baike/jichang-shi-shenme/">机场是什么</a></td><td>订阅、节点、套餐是怎么回事</td></tr>
+        <tr><td>3</td><td><a href="/baike/liuliang-gouyong/">流量够不够用</a></td><td>自己一个月要用多少，该买哪一档</td></tr>
+        <tr><td>4</td><td><a href="/baike/jichang-beilv/">倍率是什么</a></td><td>为什么 100GB 有时只够用 50GB</td></tr>
+        <tr><td>5</td><td><a href="/baike/iepl-iplc/">IEPL 和 IPLC 专线</a></td><td>专线和普通线路晚上差在哪</td></tr>
+        <tr><td>6</td><td><a href="/baike/xieyi-duibi/">代理协议怎么看</a></td><td>VLESS、Shadowsocks 这些词要不要管</td></tr>
+        <tr><td>7</td><td><a href="/baike/yuansheng-ip/">原生 IP 是什么</a></td><td>为什么 AI 工具和流媒体挑节点</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>看完概念，下一步是动手：<a href="/jiaocheng/">使用教程</a>讲怎么装和怎么连，<a href="/bikeng/">避坑预警</a>讲买的时候别踩哪些坑。</p>
+</section>

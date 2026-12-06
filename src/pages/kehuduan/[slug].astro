@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site';
+import { clients } from '../../data/clients';
+import { articleLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return clients.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+const url = `/kehuduan/${c.slug}/`;
+const title = `${c.name} 下载与使用：官方下载入口、导入订阅步骤 | ${SITE.name}`;
+const description = `${c.name}：${c.summary}支持 ${c.platforms}。本页提供官方下载入口与导入机场订阅的基本步骤。`;
+const others = clients.filter((x) => x.slug !== c.slug);
+---
+<Base
+  title={title}
+  description={description}
+  ogType="article"
+  crumbs={[{ label: '梯子软件', href: '/kehuduan/' }, { label: c.name, href: url }]}
+  jsonld={[articleLd({ title, description, url, date: SITE.updated })]}
+>
+  <article class="prose">
+    <h1>{c.name} 下载与使用</h1>
+    <p class="lead">{c.summary}</p>
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th scope="row">支持系统</th><td>{c.platforms}</td></tr>
+          <tr><th scope="row">内核</th><td>{c.core}</td></tr>
+          <tr><th scope="row">适合</th><td>{c.fit}</td></tr>
+          <tr><th scope="row">官方下载</th><td><a href={c.official} target="_blank" rel="nofollow noopener">{c.officialLabel}</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>{c.name} 怎么导入机场订阅</h2>
+    <ol>{c.steps.map((s) => <li>{s}</li>)}</ol>
+
+    <h2>使用 {c.name} 的注意事项</h2>
+    <ul>{c.notes.map((s) => <li>{s}</li>)}</ul>
+
+    <h2>还没有机场订阅？</h2>
+    <p>客户端本身不提供节点，需要先有一家机场。可以从 <a href="/tizi/">{SITE.year} 梯子推荐总表</a>里按预算和用途选一家，懂行的可以直接看 {SITE.year} <a href="/">机场推荐</a>。</p>
+
+    <h2>其他客户端</h2>
+    <p>{others.map((o) => <a class="tag" href={`/kehuduan/${o.slug}/`}>{o.name}</a>)}</p>
+  </article>
+</Base>

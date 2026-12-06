@@ -1,0 +1,21 @@
+---
+// 栏目页的页头：更新日期徽标 → H1 → 「简短回答」框 → 署名 → 一排关键数字。
+import Byline from './Byline.astro';
+import { SITE } from '../site';
+interface Props { h1: string; answer: string; label?: string; stats?: { n: string; l: string }[]; published?: string; points?: string[]; plain?: boolean }
+const { h1, answer, label = '简短回答', stats = [], published = '2026-12-03', points = [], plain = false } = Astro.props;
+const [y, m, d] = SITE.updated.split('-');
+---
+<header class="gh">
+  <p class="gh-badge"><span></span>{y}年{Number(m)}月{Number(d)}日更新</p>
+  {plain ? <p class="gh-h">{h1}</p> : <h1>{h1}</h1>}
+  <div class="answer">
+    <p class="answer-k">{label}</p>
+    <p class="answer-t">{answer}</p>
+    {points.length > 0 && <ul class="answer-pts">{points.map((x) => <li>{x}</li>)}</ul>}
+  </div>
+  <Byline published={published} />
+  {stats.length > 0 && (
+    <ul class="gh-stats">{stats.map((s) => <li><b>{s.n}</b><span>{s.l}</span></li>)}</ul>
+  )}
+</header>

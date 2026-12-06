@@ -1,0 +1,35 @@
+---
+// 测速报告：Performance Monitoring Report。
+// 只展示原始截图和测试条件，不从图里读数字做统计（资料包说明的要求）。
+import { SPEEDTEST_REVIEW, type Airport } from '../data/airports';
+interface Props { a: Airport }
+const { a } = Astro.props;
+const st = a.speedtest!;
+const date = st.testedAt.slice(0, 10);
+const dim = a.slug === 'weifeng' ? { w: 2091, h: 3192 } : { w: 1122, h: 1402 };
+const mismatch = !/未提供/.test(a.protocols) && a.protocols !== st.protocol;
+---
+<figure class="obs" style={`--acc:${a.accent ?? '#4f9cf9'};margin-left:0;margin-right:0`}>
+  <div class="obs-head">
+    <div class="obs-title"><small>Performance Monitoring Report</small>{a.name} · 节点测速</div>
+    <span class="sp"></span>
+    <span class="badge measured">Measured Data · 单次实测</span>
+    {SPEEDTEST_REVIEW !== 'approved' && <span class="badge review">Review Required</span>}
+  </div>
+  <dl class="obs-grid">
+    <div class="obs-cell"><dt>测试时间 (CST)</dt><dd class="txt num">{st.testedAt}</dd></div>
+    <div class="obs-cell"><dt>图中协议</dt><dd class="txt num">{st.protocol}</dd></div>
+    <div class="obs-cell" style="grid-column: span 2"><dt>测试工具与后端</dt><dd class="txt">{st.tool}</dd></div>
+  </dl>
+  <div class="obs-shot">
+    <a href={`/speedtest/${a.slug}.jpg`} target="_blank" rel="noopener">
+      <img src={`/speedtest/${a.slug}.jpg`} alt={`${a.name} ${date} 节点测速截图，包含节点地区、协议、延迟和速度结果。`} width={dim.w} height={dim.h} loading="lazy" decoding="async" />
+    </a>
+  </div>
+  <figcaption class="obs-foot">
+    测试时间：{st.testedAt}（CST）。本图记录当次测试环境下的节点延迟与吞吐结果，仅代表该时间点和测试线路，不代表长期表现或所有用户体验。
+    {mismatch && ` 品牌资料标注的协议是 ${a.protocols}，图中显示的是 ${st.protocol}，两者不同。`}
+    {st.note && ` ${st.note}`}
+    来源：本站保留的原始测速截图，点击看原图。
+  </figcaption>
+</figure>

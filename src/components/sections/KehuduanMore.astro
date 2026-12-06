@@ -1,0 +1,109 @@
+---
+// 梯子软件页的扩充内容：分系统的详细说明、按需求选、几个核心概念、通用软件和自研客户端的区别、更新与安全、总结。
+import { filled } from '../../data/airports';
+const own = filled.filter((a) => /自研|专属/.test(a.clientNote ?? ''));
+---
+<section id="fen-xitong" class="prose">
+  <h2>梯子软件分系统详解：Windows、Mac、iPhone、安卓、Linux、路由器</h2>
+  <h3>Windows 电脑</h3>
+  <p>首选 Clash Verge Rev，界面是中文，订阅、节点、规则都在左边一栏里。备选是 v2rayN，老牌、占用小，适合配置低的电脑和喜欢手动调参数的人。两者都从 GitHub 发布页下载 .exe 安装包。安装时系统弹出「Windows 已保护你的电脑」，点「更多信息」再点「仍要运行」。第一次打开如果提示安装服务或网卡，是为 TUN 模式准备的，选是。</p>
+  <h3>Mac 电脑</h3>
+  <p>同样用 Clash Verge Rev。下载时注意芯片：2020 年以后的 Mac 多半是 Apple 芯片，选 aarch64 版；更早的选 x64 版。装好后第一次打开会提示「无法验证开发者」，到「系统设置 → 隐私与安全性」里点「仍要打开」。菜单栏会多一个图标，日常开关代理在那里点就行。</p>
+  <h3>iPhone 和 iPad</h3>
+  <p>用 Shadowrocket，中文用户叫它小火箭。难点不在用，在下载：它没有在国区 App Store 上架，需要用非国区的 Apple ID 登录 App Store 购买，约 3 美元，买一次以后所有设备都能装。借用别人的账号时只登录 App Store，不要登录 iCloud，否则对方能远程锁你的手机。备选有 Stash、Quantumult X，功能更多，价格也更高。</p>
+  <h3>安卓手机</h3>
+  <p>用 Clash Meta for Android，或者 v2rayNG。两者都是开源免费的，从 GitHub 发布页下载 APK 直接装。华为、小米、OPPO 这些手机会拦截非应用商店的安装包，需要在弹窗里临时允许「安装未知应用」，装完可以关回去。安装包按处理器分版本，不确定就选 universal 通用版。</p>
+  <h3>Linux</h3>
+  <p>Clash Verge Rev 有 .deb 和 .rpm 包，桌面发行版直接装。服务器或者不想要界面的，用 mihomo 内核配合配置文件运行，适合有命令行基础的人。</p>
+  <h3>路由器和电视</h3>
+  <p>把梯子装在路由器上，家里所有设备不用各装客户端就能用。常见做法是刷 OpenWrt 再装 OpenClash 插件，需要路由器支持刷机，也需要一点动手能力。电视和盒子可以装安卓版的 Clash Meta，或者直接让它走装了梯子的路由器。新手建议先在电脑和手机上用熟，再考虑路由器。</p>
+</section>
+
+<section id="an-xuqiu">
+  <h2>梯子软件按需求怎么选</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>你的情况</th><th>选哪个</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>第一次用，什么都不懂</td><td>有自研客户端的梯子，或 Clash Verge Rev</td><td>自研客户端登录就能用；Clash Verge 教程最多</td></tr>
+        <tr><td>电脑配置低、嫌软件占内存</td><td>v2rayN</td><td>体积小，后台占用少</td></tr>
+        <tr><td>手机电脑都要用</td><td>电脑 Clash Verge Rev，手机小火箭或 Clash Meta</td><td>同一条订阅在几个软件里通用</td></tr>
+        <tr><td>要玩外服游戏</td><td>支持 TUN 模式的，比如 Clash Verge Rev</td><td>游戏不走系统代理，要 TUN 才能接管</td></tr>
+        <tr><td>想自己写分流规则</td><td>Clash Verge Rev、sing-box</td><td>规则可以细到每个网站走哪个节点</td></tr>
+        <tr><td>全家设备都要用</td><td>路由器上装 OpenClash</td><td>一处配置，全屋生效</td></tr>
+        <tr><td>梯子给的是新协议，旧软件连不上</td><td>sing-box，或把现有软件升到最新版</td><td>新协议需要新内核支持</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="gainian">
+  <h2>用梯子软件要懂的六个词</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>词</th><th>是什么</th><th>在软件里的哪</th></tr></thead>
+      <tbody>
+        <tr><td>订阅</td><td>一条网址，软件靠它拿到全部节点，并定期自动更新</td><td>「订阅」或「配置」页</td></tr>
+        <tr><td>节点</td><td>一台海外服务器，选了谁，网站就认为你在哪</td><td>「代理」或「节点」页</td></tr>
+        <tr><td>内核</td><td>真正干活的程序，界面只是外壳。常见的有 mihomo、Xray、sing-box</td><td>设置里能看到版本号</td></tr>
+        <tr><td>规则</td><td>哪些网站走节点、哪些直连的清单</td><td>「规则」页，一般不用动</td></tr>
+        <tr><td>延迟</td><td>到节点的往返时间，越小反应越快</td><td>节点列表右边的数字</td></tr>
+        <tr><td>策略组</td><td>把节点分成几组，比如「自动选择」「流媒体」</td><td>节点页的分组标题</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="zi-yan">
+  <h2>通用梯子软件和梯子自研客户端，用哪个</h2>
+  <p>本站收录的梯子里有 {own.length} 家自己做了客户端。它和上面这些通用软件的区别如下：</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>通用软件（Clash Verge、小火箭等）</th><th>梯子自研客户端</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">怎么用</th><td>导入订阅地址</td><td>用梯子的账号密码登录</td></tr>
+        <tr><th scope="row">换一家梯子</th><td>换一条订阅就行，软件不用动</td><td>要卸掉换另一家的客户端</td></tr>
+        <tr><th scope="row">同时用两家</th><td>可以，两条订阅放一起切换</td><td>不行</td></tr>
+        <tr><th scope="row">上手难度</th><td>多一步导入</td><td>最简单</td></tr>
+        <tr><th scope="row">速度</th><td colspan="2">一样。用的是同一批节点，速度取决于线路，不取决于软件</td></tr>
+        <tr><th scope="row">代码公开吗</th><td>主流的都开源</td><td>一般不公开</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>新手图省事可以先用自研客户端；打算留一条备用线路的，直接用通用软件，以后不用换。哪些梯子有自研客户端，见<a href="/duibi/#yiyan">价格对比里的一眼对比表</a>。</p>
+</section>
+
+<section id="gengxin" class="prose">
+  <h2>梯子软件的更新和安全习惯</h2>
+  <ul>
+    <li><strong>每两三个月看一次更新</strong>：新协议、新内核都靠更新才能用上。节点突然全部超时而套餐没到期，先升级软件。</li>
+    <li><strong>更新也只从官方发布页下</strong>：软件内的更新按钮连的是官方源，可以直接用；网上搜到的「新版下载」不要点。</li>
+    <li><strong>不要同时开两个梯子软件</strong>：两个都想接管系统代理，会互相打架，表现就是时通时不通。</li>
+    <li><strong>公司电脑先问清楚</strong>：公司电脑上装代理软件可能违反单位规定，也可能和公司的安全软件冲突。</li>
+    <li><strong>卸载前先关代理</strong>：直接卸载有时会把系统代理设置留在那里，导致整台电脑上不了网。到系统的网络设置里把代理关掉就恢复了。</li>
+  </ul>
+</section>
+
+<section id="zongjie" class="prose">
+  <h2>总结：梯子软件怎么选</h2>
+  <p>不用纠结。电脑装 Clash Verge Rev，iPhone 装小火箭，安卓装 Clash Meta，这三个覆盖了绝大多数人的需要。软件只是工具，好不好用主要看你订阅的那家梯子线路怎么样。还没有订阅的，先看<a href="/tizi/">梯子推荐</a>选一家，买一个月，再按<a href="/jiaocheng/">使用教程</a>导入。</p>
+</section>
+
+<section id="jiemian">
+  <h2>梯子软件界面里每一页是干什么的</h2>
+  <p>以电脑上最常用的 Clash Verge Rev 为例，别的软件叫法不同，功能大同小异。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>页面</th><th>干什么用</th><th>新手要不要动</th></tr></thead>
+      <tbody>
+        <tr><td>首页</td><td>系统代理、TUN 模式两个总开关，当前用了多少流量</td><td>每天用，开关就在这</td></tr>
+        <tr><td>代理（节点）</td><td>所有节点和分组，可以测延迟、手动选节点</td><td>常用，选节点在这</td></tr>
+        <tr><td>订阅（配置）</td><td>导入、更新、切换订阅</td><td>第一次导入和节点失效时用</td></tr>
+        <tr><td>连接</td><td>当前哪些程序在走哪个节点、用了多少流量</td><td>流量掉得快时来这查</td></tr>
+        <tr><td>规则</td><td>哪些网站走节点、哪些直连的清单</td><td>一般不用动</td></tr>
+        <tr><td>日志</td><td>连接成功、失败的记录</td><td>连不上时截图给客服看</td></tr>
+        <tr><td>设置</td><td>开机自启、语言、端口、内核版本</td><td>装好后设一次开机自启即可</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

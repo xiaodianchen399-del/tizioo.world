@@ -1,0 +1,16 @@
+---
+import type { Post } from '../lib/posts';
+interface Props { list: Post[] }
+const { list } = Astro.props;
+---
+<ul class="post-list">
+  {list.map((p) => (
+    <li>
+      <a class="card" href={p.url}>
+        <h3>{p.title}</h3>
+        <p>{p.description}</p>
+        <time datetime={p.updated ?? p.date}>更新于 {p.updated ?? p.date}</time>
+      </a>
+    </li>
+  ))}
+</ul>

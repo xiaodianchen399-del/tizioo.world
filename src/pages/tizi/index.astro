@@ -1,0 +1,345 @@
+---
+// /tizi/ = 承接「梯子推荐」的页面。首页现在承接「机场推荐」。
+import Base from '../../layouts/Base.astro';
+import RankList from '../../components/RankList.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import SpeedReport from '../../components/SpeedReport.astro';
+import PostList from '../../components/PostList.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE, CATS } from '../../site';
+import { TOPICS } from '../../data/topics';
+import { ranked, filled, priced, pendingCount } from '../../data/airports';
+import { clients } from '../../data/clients';
+import { posts } from '../../lib/posts';
+import { faqLd, listLd, siteLd, orgLd, articleLd } from '../../lib/seo';
+import RankTable from '../../components/RankTable.astro';
+import { bests, tables, lifeDoubt, lifeCount, planCount, planSrc, fmt, bigRank, annualRank, monthRank, perGbRank, notes } from '../../lib/rankings';
+import { DIMS, SCORES, topBy } from '../../lib/scores';
+import { EXP, withExp, twoSrc, topExp } from '../../lib/exp';
+import { THIRD } from '../../data/thirdparty';
+import Byline from '../../components/Byline.astro';
+import BrandCards from '../../components/BrandCards.astro';
+import { SPEEDREAD, KIND } from '../../data/speedread';
+import { PITCH } from '../../data/pitch';
+// 这一页只说「梯子」：品牌结论文案里的「机场」在这里统一换成「梯子」
+const w = (t?: string) => (t ?? '').replaceAll('机场', '梯子');
+const ownClient = filled.filter((a) => /自研|专属/.test(a.clientNote ?? ''));
+const noLimit = filled.filter((a) => /不限/.test(a.nodes?.devices ?? '') || /不限/.test(a.devices));
+// 品牌资料把 AI 列为重点场景的排最前，其次是资料里提到覆盖 AI 场景的
+const aiBrands = [...filled.filter((a) => a.cats.includes('ai')), ...filled.filter((a) => !a.cats.includes('ai') && /AI/.test(a.unlock) && !/AI 未提供/.test(a.unlock) && !/^(品牌|第三方)资料未提供/.test(a.unlock))];
+const uses = [
+  { use: '轻度使用：查资料、聊天', basis: '年付入门价最低（一次付一年，每月 40 到 60GB）', list: annualRank.slice(0, 3).map((x) => x.a) },
+  { use: '想按月付、随时能停', basis: '月付入门价最低', list: monthRank.slice(0, 3).map((x) => x.a) },
+  { use: '看视频多、流量用得多', basis: '每月 150GB 以上、月付价最低', list: bigRank.slice(0, 3).map((x) => x.a) },
+  { use: '多台设备、全家共用', basis: '资料里标称不限设备数（按推荐顺序取前三）', list: noLimit.slice(0, 3) },
+  { use: '不想折腾客户端', basis: '资料里写明有自研或专属客户端（按推荐顺序取前三）', list: ownClient.slice(0, 3) },
+  { use: '主要用 AI 工具', basis: '品牌资料把 AI 列为重点场景的排第一，其余为资料称覆盖 AI 场景的（本站未实测）', list: aiBrands.slice(0, 3) },
+  { use: '看重稳定', basis: '两个第三方来源的稳定性评分均值最高（不是本站测的）', list: topExp('stability', 3) },
+  { use: '看重速度', basis: '两个第三方来源的速度评分均值最高（不是本站测的）', list: topExp('speed', 3) },
+  { use: '要用流媒体和 AI', basis: '两个第三方来源的解锁评分均值最高（不是本站测的）', list: topExp('unlock', 3) },
+].filter((u) => u.list.length > 0);
+
+const n = ranked.length;
+const [y, m] = SITE.updated.split('-');
+const month = `${y}年${Number(m)}月`;
+const day = `${y}年${Number(m)}月${Number(SITE.updated.split('-')[2])}日`;
+const top3 = ranked.slice(0, 3);
+const main = ranked.find((a) => a.top && a.speedtest);
+const shots = ranked.filter((a) => a.speedtest && SPEEDREAD[a.slug]);
+const monthly = filled.filter((a) => a.priceNote === '月付');
+const annual = filled.filter((a) => a.priceNote === '年付折算');
+const bands = [
+  { name: '10 元以内', list: priced.filter((a) => a.priceFrom! < 10), say: '这一档全是年付折算价，要一次付一年，每月流量 50 到 60GB。适合查资料、聊天、偶尔看视频的轻度用户。' },
+  { name: '10 到 20 元', list: priced.filter((a) => a.priceFrom! >= 10 && a.priceFrom! <= 20), say: '可以按月付，流量 100 到 150GB，多数人的主力价位。不想被年付绑住的人从这一档开始挑。' },
+  { name: '20 元以上', list: priced.filter((a) => a.priceFrom! > 20), say: '月付 25 元、150GB 的规格，品牌资料都标注 VLESS 加 IEPL 专线。流量用得多再考虑。' },
+];
+const title = `梯子推荐（${day}更新）：${n} 家梯子排名、价格与怎么选 | ${SITE.fullName}`;
+const description = `梯子推荐：${month}收录 ${n} 家梯子，每家一句结论、入门价格、两个评分，${filled.filter((a) => a.speedtest).length} 家附本站测速截图读数。按预算、用途、设备给出选法，讲清梯子是什么、怎么选梯子，一页读完。`;
+
+const mMin = monthRank[0], mMax = monthRank[monthRank.length - 1];
+const lifeTop = filled.flatMap((a) => { const p = a.plans.filter((x) => x.type === '不限时').sort((x, y) => x.price - y.price)[0]; return p ? [{ a, p, c: p.price }] : []; }).sort((x, y) => x.c - y.c);
+const bestExp = topExp('total', 1)[0];
+const why: Record<string, string> = {
+  '年付入门价最低': `${n} 家里一年花得最少，比第二名${annualRank[1].a.name}便宜 ${fmt(annualRank[1].c - annualRank[0].c)} 元；要一次付一年`,
+  '月付入门价最低': `不用押一年就能用上，随时能停；第二名是${monthRank[1].a.name}`,
+  '月付每 GB 最便宜': '大流量档里单价最低，每月用不掉几百 GB 的人不划算',
+  '150GB 以上月付最便宜': '看视频多的人够用的最低价位',
+  '不限时流量包每 GB 最便宜': '流量不过期，适合当备用梯子放着',
+  '开业最早': '运营时间最长，能查到的记录最多',
+};
+type H = (typeof monthRank)[number];
+const band = (k: string, pool: H[], f: (h: H) => string, who: string) => {
+  const best = [...pool].sort((x, y) => x.a.rank - y.a.rank)[0];
+  return { k, best, rest: pool.filter((h) => h !== best).slice(0, 5), fmt: f, who };
+};
+const mAll = filled.flatMap((a) => a.plans.filter((p) => p.type === '月付' && p.gb).map((p) => ({ a, p, c: p.price })));
+const pickIn = (lo: number, hi: number, gbMin: number) => {
+  const seen = new Set<string>();
+  return mAll.filter((h) => h.c > lo && h.c <= hi && h.p.gb! >= gbMin).sort((x, y) => x.c - y.c || y.p.gb! - x.p.gb!).filter((h) => !seen.has(h.a.slug) && seen.add(h.a.slug));
+};
+const budget = [
+  band('一年 100 元以内（年付）', annualRank.filter((h) => h.c <= 100), (h) => `¥${fmt(h.c)}/年（${h.p.flow}）`, '学生、只查资料和聊天的轻度用户'),
+  band('每月 20 元以内（月付）', pickIn(0, 20, 0), (h) => `¥${fmt(h.c)}/${h.p.flow.replace('/月', '')}`, '想按月付、随时能停的人'),
+  band('每月 20–30 元', pickIn(20, 30, 150), (h) => `¥${fmt(h.c)}/${h.p.flow.replace('/月', '')}`, '日常主力，每天都看视频'),
+  band('每月 40–60 元', pickIn(39, 60, 300), (h) => `¥${fmt(h.c)}/${h.p.flow.replace('/月', '')}`, '追剧多、几台设备一起用'),
+  band('一次性买断（不限时）', lifeTop, (h) => `¥${fmt(h.p.price)}/${h.p.flow}`, '当备用线路、用得很少的人'),
+];
+const picks = [
+  { k: '综合推荐', a: ranked[0], v: ranked[0].plan, why: `本站主推：${w(ranked[0].summary).replace(/。$/, '')}` },
+  { k: '第三方体验分最高', a: bestExp, v: bestExp.plan, why: `速度、稳定、解锁三项均值 ${EXP[bestExp.slug].total.toFixed(1)}，在两个第三方来源都有评分的梯子里最高` },
+  ...bests.map((b) => ({ ...b, why: why[b.k] ?? '' })),
+];
+const yr0 = ranked[0].plans.filter((x) => x.type === '年付').sort((x, y) => x.price - y.price)[0];
+const hk0 = SPEEDREAD[ranked[0].slug]?.regs.find((g) => g.r === '香港');
+const faq = [
+  { q: `${SITE.year} 年梯子推荐哪一家？`, a: `本站第一推荐${ranked[0].name}：${ranked[0].founded}开业，${yr0 ? fmt(yr0.price) + ' 元用一年' : ranked[0].plan}，年付、月付、不限时流量包都有。常用 ChatGPT、Claude 这类美国服务的选第 2 名${ranked[1].name}，它的美国节点不掉速。只想按月付、花得最少的选${monthRank[0].a.name}，${fmt(monthRank[0].c)} 元一个月 ${monthRank[0].p.flow.replace('/月', '')}。` },
+  { q: '梯子排名会受推广费影响吗？', a: '名次是编辑推荐顺序，不按佣金排。榜单里的梯子都和本站有推广关系，这一点写在推广披露里；数据评分完全按公开的公式算，谁也改不了。' },
+  { q: '梯子推荐榜是怎么排的？', a: '名次是本站的编辑推荐顺序，参考品牌资料里的开业时间、价格、流量、线路，以及本站保留的单次测速截图。它不是测速排名，榜单里的链接是推广链接。旁边的数据评分是另一回事，只按价格和资料用公式算。' },
+  { q: '现在哪个梯子最便宜？', a: `按年付算，最便宜的是${annualRank[0].a.name}，${fmt(annualRank[0].c)} 元一年，${annualRank[0].p.flow}。按月付算，最便宜的是${mMin.a.name}，${fmt(mMin.c)} 元一个月，${mMin.p.flow}。价格来自第三方公开资料，以官网为准。` },
+  { q: '这份梯子推荐榜多久更新一次？', a: `每月对照各家官网核对一次价格和优惠码，最近一次更新是 ${SITE.updated}。遇到梯子停运、大幅调价会临时更新，改动记在页面底部的变化记录里。` },
+  { q: '第一次买梯子应该怎么选？', a: '先定用途和预算，再看能不能按月付。能月付就只买一个月，在自己的宽带和手机网络下用过晚高峰再续费。' },
+  { q: `为什么${ranked[0].name}排第一？`, a: `三个原因。第一，它${ranked[0].founded}开业，是榜上开得最久的梯子之一。第二，${yr0 ? fmt(yr0.price) + ' 元就能用一年' : '入门价低'}，年付、月付、不限时流量包都有。第三，本站保留了它的测速截图，香港和新加坡节点延迟低、速度整齐。它的短板是台湾和美国节点慢，常用美国服务的看第 2 名${ranked[1].name}。` },
+  { q: '排名靠后的梯子就不好吗？', a: `不是。排在后面的多数是本站只拿到第三方资料、还没有测速截图的梯子，名次反映的是本站掌握的信息多少。单看某一项它们可能更强，比如${annualRank[0].a.name}的年付价和${perGbRank[0].a.name}的流量单价都是全榜最低。` },
+];
+---
+<Base
+  keywords="梯子推荐,2026梯子推荐,梯子,好用的梯子,梯子哪个好用,梯子排行榜,翻墙梯子推荐,稳定梯子" title={title} description={description} overlay ogType="article" crumbs={[{ label: '梯子推荐', href: '/tizi/' }]} published="2026-12-03" modified={SITE.updated}
+  jsonld={[listLd(`${month}梯子推荐榜`, ranked), articleLd({ title, description, url: '/tizi/', date: '2026-12-03', updated: SITE.updated, about: ['梯子推荐', '梯子（翻墙工具的俗称）', '科学上网'] }), faqLd(faq)]}
+>
+  <section class="hero" slot="hero">
+    <!-- 照片来自 Unsplash（免费可商用）：https://unsplash.com/photos/zy8Z3_Rppto 。换图只需替换 public/hero.jpg -->
+    <img class="scene" src="/hero.jpg" alt={`${y} 梯子推荐`} width="1920" height="1280" fetchpriority="high" decoding="async" />
+    <div class="tint" aria-hidden="true"></div>
+    <h1 class="hero-title"><span>梯子推荐</span><span>选得准，用得住</span></h1>
+    <div class="hero-bar">
+      <b>主推 · {ranked[0].name}</b>
+      <span>{month}更新 · 共 {n} 家</span>
+      <a class="btn" href="#zongbiao">看梯子推荐总表</a>
+    </div>
+  </section>
+
+
+  <p class="lead">梯子推荐：{month}这份榜单收录 {n} 家梯子，先给结论，再是全部 {n} 家梯子的排名，最后按预算、用途、设备帮你挑梯子。全页大约十分钟读完，细节都放在链接里。</p>
+  <Byline published="2026-12-03" />
+  <nav class="toc" aria-label="本页目录">
+    <a href="#jiu-mai">就买这家</a><a href="#diyi">每一类的最佳</a><a href="#zongbiao">{n} 家梯子排名</a><a href="#biaozhun">评分标准与权重</a><a href="#fenxiang">分项排行榜</a><a href="#yusuan">按预算选</a><a href="#yongtu">按用途选</a><a href="#paihang">价格排行</a><a href="#shebei">按设备选客户端</a><a href="#shi-shenme">梯子是什么</a><a href="#dong">买前要懂的六件事</a><a href="#wenda">常见问题</a><a href="#shoulu">收录条件</a><a href="#jilu">排名变化记录</a>
+  </nav>
+  <nav class="stick" aria-label="快速跳转">
+    <a href="#diyi">结论</a><a href="#zongbiao">榜单</a><a href="#fenxiang">分项榜</a><a href="#yusuan">怎么选</a><a href="#paihang">价格排行</a><a href="#shi-shenme">梯子是什么</a><a href="#dong">买前要懂</a><a href="#wenda">问答</a><a href="#main">↑ 顶部</a>
+  </nav>
+  {pendingCount > 0 && <p class="notice">榜单里有 {pendingCount} 家的套餐资料待补，请在 src/data/airports.ts 的 DETAILS 中填写。</p>}
+
+  <div class="buy" id="jiu-mai">
+    <p class="buy-k">不想比较，只要一个答案</p>
+    <p class="buy-t">就买{ranked[0].name}：{yr0 ? `${fmt(yr0.price)} 元用一年` : ranked[0].plan}</p>
+    <ul>
+      <li>{ranked[0].founded}开业，是榜上开得最久的梯子之一，能查到的运营记录多。</li>
+      {hk0 && <li>本站测速截图里，它的香港节点延迟 {hk0.rtt.split('，')[0]}、速度 {hk0.spd.split('，')[0]}，新加坡节点也整齐。</li>}
+      <li>年付、月付、不限时流量包都有，以后用量变了不用换家。</li>
+    </ul>
+    <p><a class="btn" href={ranked[0].go} target="_blank" rel="sponsored nofollow noopener">去{ranked[0].name}官网 ↗</a> <a class="btn ghost" href={`#b-${ranked[0].slug}`}>看它的卡片</a></p>
+    <p class="buy-alt">两种情况换一家：常用 ChatGPT、Claude 这类美国服务，买<a href="#b-guangsuyun">光速云</a>，它的美国节点不掉速；只想按月付、花得最少，买<a href={`#b-${monthRank[0].a.slug}`}>{monthRank[0].a.name}</a>，{fmt(monthRank[0].c)} 元一个月。</p>
+  </div>
+
+  <section id="diyi">
+  <h2>梯子推荐结论：每一类的最佳选择</h2>
+  <p>不想往下翻的，看这张表就够：每一类只给一家，写明是哪个套餐、凭什么选它。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>类别</th><th>选它</th><th>套餐与价格</th><th>为什么</th></tr></thead>
+      <tbody>
+        {picks.map((x) => <tr><td>{x.k}</td><td><a href={`#b-${x.a.slug}`}>{x.a.name}</a></td><td>{x.v}</td><td>{x.why}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p id="jielun">前三名是三种选法：{top3.map((a, i) => <>{i > 0 && '；'}{a.name}{a.priceNote === '年付折算' ? '靠年付把月均成本压低' : `可以月付、每月 ${a.gb}GB`}</>)}。新手不知道梯子是什么的，先看<a href="#shi-shenme">梯子是什么</a>。</p>
+  </section>
+
+  <section id="zongbiao">
+    <h2>梯子推荐榜：{n} 家梯子排名</h2>
+    <p class="meta" id="pingfen">名次是编辑推荐顺序，不是测速排名。<b>数据评分</b>由本站按价格、套餐和资料用公式算；<b>体验参考</b>是两个第三方网站的速度、稳定、解锁评分均值，不是本站测的。橙色竖线那一行是本站测速截图的读数。算法和明细见<a href="/ceping/#pingfen">评分说明</a>，「去官网」是推广链接，见<a href="/pilu/">推广披露</a>。</p>
+    <span id="dianping"></span>
+    <BrandCards list={ranked} />
+    {main && (
+      <>
+        <h3 id="cesu">主推梯子{main.name}的测速截图</h3>
+        <SpeedReport a={main} />
+        <p class="meta">其余 {shots.length - 1} 家梯子的测速截图在各自的测评页里，读数总表见<a href="/ceping/#cesu">测速截图读数</a>。</p>
+      </>
+    )}
+    <p>想把各家并排比：<a href="/duibi/">价格对比</a>、<a href="/ceping/#cesu">{shots.length} 家测速截图读数总表</a>。</p>
+  </section>
+
+  <section id="biaozhun">
+    <h2>梯子评分标准与权重</h2>
+    <p>每张卡片上的数据评分由下面六项加权算出，用的都是能核对的资料，公式公开。速度、稳定、解锁本站没有在同一条件下测过全部梯子，所以不自己打分，只在「体验参考」里转述两个第三方网站的评分。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>评分项</th><th>权重</th><th>看什么</th></tr></thead>
+        <tbody>{DIMS.map((d) => <tr><td>{d.name}</td><td class="num">{d.weight}%</td><td>{d.how}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="meta">每项怎么换算成分数、第三方评分的明细，见<a href="/ceping/#pingfen">评分说明</a>和<a href="/fangfa/">测评方法</a>。</p>
+  </section>
+
+  <section id="fenxiang">
+    <h2>梯子分项排行榜</h2>
+    <p>综合第一不一定每一项都第一。只在乎某一项的，直接看对应的榜。</p>
+    <div class="top5">
+      <div><h3>数据评分 Top 5</h3><ol>{topBy('total').map((a) => <li>{a.name}<span>{SCORES[a.slug].total.toFixed(1)}</span></li>)}</ol></div>
+      {(['entry', 'unit', 'line'] as const).map((k) => (
+        <div><h3>{DIMS.find((d) => d.key === k)!.name} Top 5</h3><ol>{topBy(k).map((a) => <li>{a.name}<span>{SCORES[a.slug][k].toFixed(1)}</span></li>)}</ol></div>
+      ))}
+      {([['stability', '稳定性'], ['speed', '速度'], ['unlock', '解锁']] as const).map(([k, name]) => (
+        <div><h3>{name} Top 5（第三方评分）</h3><ol>{topExp(k).map((a) => <li>{a.name}<span>{EXP[a.slug][k].toFixed(1)}</span></li>)}</ol></div>
+      ))}
+    </div>
+    <p class="meta">稳定性、速度、解锁三张榜只在两个第三方来源都有评分的 {twoSrc.length} 家里排，不是本站测的。</p>
+  </section>
+
+  <section id="yusuan">
+    <h2>按预算选梯子</h2>
+    <p>先定愿意花多少钱，再看这个价位里谁给的流量多。每一档先给本站推荐的一家，后面列出同价位的其他选择。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>预算</th><th>本站推荐</th><th>同价位其他选择</th><th>适合谁</th></tr></thead>
+        <tbody>
+          {budget.map((b) => (
+            <tr>
+              <td>{b.k}</td>
+              <td>{b.best ? <><a href={`#b-${b.best.a.slug}`}>{b.best.a.name}</a> {b.fmt(b.best)}</> : '—'}</td>
+              <td>{b.rest.map((h, i) => <>{i > 0 && '、'}<a href={`#b-${h.a.slug}`}>{h.a.name}</a> {b.fmt(h)}</>)}</td>
+              <td>{b.who}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">「本站推荐」取这一档里推荐名次最靠前的一家，其他选择按价格从低到高列。价格是官网原价，结算前先查<a href="/youhuima/">优惠码</a>。</p>
+  </section>
+
+
+  <section id="yongtu">
+    <h2>按用途选梯子</h2>
+    <p>同一家梯子在不同用途上的合适程度不一样。下面每种用途排出前三，最后一列写明是按什么排的。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>用途</th><th>第 1</th><th>第 2</th><th>第 3</th><th>首选怎么买</th><th>按什么排</th></tr></thead>
+        <tbody>
+          {uses.map((u) => (
+            <tr>
+              <td>{u.use}</td>
+              {[0, 1, 2].map((i) => <td>{u.list[i] ? <a href={`#b-${u.list[i].slug}`}>{u.list[i].name}</a> : '—'}</td>)}
+              <td style="white-space:normal;min-width:13em">{PITCH[u.list[0].slug]?.pick ?? u.list[0].plan}</td>
+              <td style="white-space:normal;min-width:12em">{u.basis}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">前五行按价格和资料排，后三行按第三方评分排，都不是本站实测。更细的分法：{TOPICS.map((t) => <a class="tag" href={`/changjing/${t.slug}/`}>{t.kw}</a>)}{CATS.map((c) => <a class="tag" href={`/jichang/${c.slug}/`}>{c.label}</a>)}</p>
+  </section>
+
+  <section id="paihang">
+    <h2>梯子价格排行：年付入门价和每 GB 单价</h2>
+    <h3>年付入门价排行前 10：一年最少花多少钱</h3>
+    <p>从低到高。便宜的那几家每月流量也更少，年付要一次付清。</p>
+    <RankTable head={['年付套餐', '价格', '每月流量', '折合每月', '综合排名']} rows={tables.annual.slice(0, 10)} links={false} />
+    <h3>每 GB 单价排行前 10：流量用得多看这张</h3>
+    <p>每家取每 GB 最便宜的月付套餐。单价低的多是大流量档，用不完就不划算。</p>
+    <RankTable head={['最划算的月付档', '价格', '每月流量', '每 GB', '综合排名']} rows={tables.perGb.slice(0, 10)} links={false} />
+    <p class="meta">套餐数据整理自第三方公开资料{planSrc && `（${planSrc.name}，${planSrc.date}）`}，以官网为准，未计入节点倍率。全部 {n} 家的完整排名，以及月付入门价、大流量、不限时流量包三张排行，在<a href="/duibi/#paihang">价格对比</a>。</p>
+  </section>
+
+  <section id="shebei">
+    <h2>按设备选梯子客户端</h2>
+    <p>梯子本身不分设备，分设备的是客户端软件。按你的系统装对应的那一个。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>设备</th><th>软件</th><th>教程</th></tr></thead>
+        <tbody>
+          <tr><td>Windows / Mac</td><td><a href="/kehuduan/clash-verge/">Clash Verge Rev</a></td><td><a href="/jiaocheng/clash-verge-daoru-dingyue/">导入订阅</a></td></tr>
+          <tr><td>iPhone / iPad</td><td><a href="/kehuduan/shadowrocket/">Shadowrocket</a></td><td><a href="/jiaocheng/xiaohuojian-daoru-dingyue/">添加订阅</a></td></tr>
+          <tr><td>安卓</td><td><a href="/kehuduan/clash-meta-android/">Clash Meta</a></td><td><a href="/jiaocheng/anzhuo-clash-meta/">安卓教程</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>一个梯子的订阅手机电脑通用。{ownClient.length} 家有自研客户端，下载登录就能用。全部软件见<a href="/kehuduan/">梯子软件</a>。</p>
+  </section>
+
+  <section id="shi-shenme" class="prose">
+    <h2>梯子是什么：梯子、机场、VPN 的区别</h2>
+    <p>「梯子」是翻墙工具的口语叫法，指能帮你访问海外网站的网络工具。它是一类东西的统称，平时说「买个梯子」，多数时候买到的是机场。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>叫法</th><th>实际是什么</th><th>特点</th></tr></thead>
+        <tbody>
+          <tr><td>梯子</td><td>统称</td><td>下面几种都可以叫梯子</td></tr>
+          <tr><td>机场</td><td>提供多个节点的订阅服务</td><td>便宜、节点多，要自己装梯子软件</td></tr>
+          <tr><td>VPN</td><td>一个 App，登录后一键连接</td><td>省事，价格通常更高</td></tr>
+          <tr><td>免费梯子</td><td>公开分享的节点或免费 App</td><td>限速、易失效，只能应急</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>本页推荐的 {n} 家梯子都是机场这一类：买了之后拿到一条订阅地址，导入梯子软件，选一个节点就能用。更完整的解释见<a href="/baike/tizi-shi-shenme/">梯子是什么</a>。</p>
+  </section>
+
+  <section id="dong" class="prose">
+    <h2>买梯子前要懂的六件事</h2>
+    <p>下面六件事每一件都能自己动手验证，不用听卖家怎么说。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>要看什么</th><th>为什么重要</th><th>自己怎么验证</th></tr></thead>
+        <tbody>
+          <tr><td>能不能月付</td><td>梯子可能随时停运，月付最多亏一个月的钱</td><td>看套餐页有没有「月付」；第一次只买一个月。<a href="/bikeng/nianfu-haishi-yuefu/">年付还是月付</a></td></tr>
+          <tr><td>晚上慢不慢</td><td>晚上 8 点到 11 点用的人最多，这时候慢就等于不能用</td><td>买完当晚 9 点开一个 4K 视频，再开测速网站各试一次。<a href="/bikeng/wanshang-ka/">晚上卡怎么办</a></td></tr>
+          <tr><td>倍率是多少</td><td>常用节点标 2 倍的话，100GB 只能当 50GB 用</td><td>看节点名后面有没有 x2、x3；下载 1GB 文件，对比后台扣了多少。<a href="/baike/jichang-beilv/">倍率是什么</a></td></tr>
+          <tr><td>是不是专线</td><td>IEPL、IPLC 专线不走公网出口，晚高峰更稳，也更贵</td><td>看官网套餐有没有写明 IEPL 或 IPLC；没写的按普通线路对待。<a href="/baike/iepl-iplc/">专线是什么</a></td></tr>
+          <tr><td>常用的服务能不能开</td><td>ChatGPT、Netflix 认的是节点 IP，随时会变，卖家说支持不算数</td><td>买完第一件事就是打开你最常用的那个服务，换两三个节点各试一次。</td></tr>
+          <tr><td>有没有备用</td><td>主力梯子维护或出故障时，没有备用就彻底断网</td><td>留一条便宜的月付或不限时流量包，两条订阅放在同一个客户端里。<a href="/bikeng/jichang-paolu-xinhao/">跑路前的信号</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>免费梯子只能应急：限速、易失效，不要在上面登录重要账号，见<a href="/mianfei/">免费梯子能用吗</a>。</p>
+    <p id="sanbu">上手三步：买一个月 → 装客户端 → 导入订阅选节点。连不上先看<a href="/jiaocheng/dingyue-gengxin-shibai/">订阅更新失败排查</a>。</p>
+  </section>
+
+  <div id="wenda"><Faq items={faq} heading="梯子推荐常见问题" /></div>
+
+  <section id="shoulu" class="prose">
+    <h2>为什么是这 {n} 家梯子</h2>
+    <p>能进这份梯子推荐榜的，要同时满足下面四条。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>收录条件</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>有公开套餐价格</td><td>能按月付，或至少有短周期套餐</td></tr>
+          <tr><td>与本站有推广关系</td><td>{n} 家都有，不隐瞒，见<a href="/pilu/">推广披露</a>；名次不按佣金排</td></tr>
+          <tr><td>资料来源标清楚</td><td>{filled.filter((a) => a.dataFrom === 'own').length} 家有品牌资料和测速截图，{filled.filter((a) => a.dataFrom === 'third').length} 家只有第三方资料，卡片上已标出</td></tr>
+          <tr><td>仍在正常运营</td><td>出现停运迹象的移出榜单，并记在下面</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="jilu" class="prose">
+    <h2>梯子排名变化记录</h2>
+    <p>每次调整名次、增减梯子都记在这里，方便看出哪家在变。</p>
+    <div class="table-wrap read">
+      <table>
+        <thead><tr><th>日期</th><th>变化</th></tr></thead>
+        <tbody>
+          <tr><td><time datetime="2026-12-05">2026-12-05</time></td><td>新增 {shots.length} 家梯子的测速截图读数；卡片加上六项评分和优惠码；全站用词统一为「梯子」。排名不变。</td></tr>
+          <tr><td><time datetime="2026-12-04">2026-12-04</time></td><td>榜单调整为 {n} 家；主推调整为{ranked[0].name}，{ranked[1].name}第 2，{ranked[2].name}第 3。</td></tr>
+          <tr><td><time datetime="2026-12-03">2026-12-03</time></td><td>首次发布。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">价格每月核对一次。方法见<a href="/fangfa/">测评方法</a>。</p>
+  </section>
+
+  <section id="bianji" class="prose">
+    <h2>这份梯子推荐榜由谁维护</h2>
+    <p>由 {SITE.fullName} 的编辑维护。价格每月对照各家官网核对一次；{shots.length} 张测速截图保留原图，读数逐行对着原图读出；每一项资料都标明来自品牌、第三方网站还是本站截图，没有的就写没有。发现错误可以通过<a href="/contact/">联系方式</a>告诉我们，方法见<a href="/fangfa/">测评方法</a>，推广关系见<a href="/pilu/">推广披露</a>。</p>
+  </section>
+</Base>

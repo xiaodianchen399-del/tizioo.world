@@ -1,0 +1,140 @@
+---
+// 测评目录页：一页列清每家的名次、结论、入门价、线路和测速时间，点进去是完整测评。
+import Base from '../../layouts/Base.astro';
+import GuideHead from '../../components/GuideHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { SITE } from '../../site';
+import { ranked, filled, pendingCount, DATA_VERIFIED } from '../../data/airports';
+import { listLd, faqLd } from '../../lib/seo';
+import BrandMark from '../../components/BrandMark.astro';
+import Byline from '../../components/Byline.astro';
+import ScoreDetail from '../../components/sections/ScoreDetail.astro';
+import SpeedOverview from '../../components/sections/SpeedOverview.astro';
+import CepingMore from '../../components/sections/CepingMore.astro';
+
+const pending = ranked.filter((a) => a.sample);
+const withShot = filled.filter((a) => a.speedtest);
+const main = filled.find((a) => a.top) ?? filled[0];
+const [y, m] = SITE.updated.split('-');
+const month = `${y}年${Number(m)}月`;
+const names = filled.map((a) => a.name).join('、');
+const title = `梯子测评（${SITE.updated.split('-')[0]}年${Number(SITE.updated.split('-')[1])}月${Number(SITE.updated.split('-')[2])}日更新）：${filled.length} 家梯子逐家测评，价格、测速截图与优惠码 | ${SITE.name}`;
+const description = `${filled.length} 家梯子测评合集（${month}更新）：${names}。每家一篇，列出全部套餐价格、线路、协议、优点不足和适合人群，${withShot.length} 家附测速截图与优惠码。`;
+const published = '2026-12-03';
+const annual = filled.filter((a) => a.priceNote === '年付折算');
+const monthly = filled.filter((a) => a.priceNote === '月付');
+const own = filled.filter((a) => /自研/.test(a.clientNote ?? ''));
+const faq = [
+  { q: '梯子测评怎么看才不会被带偏？', a: '看三样：测速有没有写明日期和测试条件、不足写得具不具体、有没有标明推广关系。只有夸奖、没有不足的测评参考价值不大。' },
+  { q: '梯子测评里的速度可以直接信吗？', a: '只能当参考。测速是在测试机上跑的，带宽远高于家用宽带，而且各家测试时间不同。真正的体验要买月付后在自己的网络下试。' },
+  { q: '哪家梯子的测评资料最全？', a: `有本站测速截图的 ${filled.filter((a) => a.speedtest).length} 家资料最全，排在前面。其余的只有第三方资料，页面上标了「第三方资料」。` },
+  { q: '梯子测评里哪家最值得买？', a: `本站第一推荐${ranked[0].name}，第二、三名是${ranked[1].name}和${ranked[2].name}。每家的优点、不足和适合人群写在各自的测评页里，结论和选法在梯子推荐页。` },
+  { q: '梯子测评里的价格是实测的吗？', a: '价格、流量、线路、协议来自品牌资料和第三方公开的套餐表，不是本站测出来的；本站自己的证据是测速截图。两种来源在页面上分开标注。' },
+  { q: '测评里的两个分数是什么？', a: '数据评分是本站按价格、套餐、线路资料等六项用公式算的；体验参考分是两个第三方网站的速度、稳定、解锁评分均值，不是本站测的。' },
+  { q: '测速截图能说明什么？', a: '只能说明在截图那个时间、那套测试条件下，得到过图里的结果。它不能证明长期稳定，所以本站只读出区间，不据此排名。' },
+  { q: '没有测速截图的梯子可以买吗？', a: '可以试，但只买月付。这些梯子本站只有第三方资料，页面上标了「第三方资料」。' },
+  { q: '测评多久更新一次？', a: '价格和优惠码每月核对一次，页面顶部写明更新日期。' },
+];
+---
+<Base
+  keywords="梯子测评,梯子怎么样,梯子评测,梯子测速,梯子哪个好,2026梯子测评" title={title} description={description}
+  crumbs={[{ label: '梯子测评', href: '/ceping/' }]}
+  jsonld={[listLd(`${SITE.year} 梯子测评`, filled), faqLd(faq)]}
+>
+  <GuideHead h1={`梯子测评：${filled.length} 家梯子逐家拆开看`} answer={`每家梯子一篇独立测评，按本站推荐顺序排列。每篇都有完整套餐表、线路、协议、优点不足和适合人群，${filled.filter((a) => a.speedtest).length} 篇附本站测速截图。第一推荐${ranked[0].name}，第二、三名是${ranked[1].name}和${ranked[2].name}。`} stats={[{ n: `${filled.length} 篇`, l: '独立测评' }, { n: `${filled.filter((a) => a.speedtest).length} 家`, l: '有本站测速截图' }, { n: '6 项', l: '数据评分的维度' }, { n: '每月', l: '核对价格和优惠码' }]} points={['价格、线路来自品牌资料和公开套餐表，速度来自本站测速截图，两类分开标', '有截图的写截图读数，没有的引用第三方测速并注明来源', '名次是编辑推荐顺序，数据评分按公开公式算']} />
+  <p class="callout">推广披露：测评里的「去官网」是推广链接，通过它购买本站可能获得佣金，你付的价格不变。佣金不影响数据评分，不好看的测速读数也照写。详见<a href="/pilu/">推广披露</a>。</p>
+
+  <nav class="toc" aria-label="本页目录">
+    <a href="#mingdan">{filled.length} 家梯子测评</a><a href="#fenlei">按情况找</a><a href="#pingfen">两个分数</a><a href="#cesu">测速读数</a><a href="#fangfa">测评怎么做</a><a href="#wenda">常见问题</a>
+    {pendingCount > 0 && <a href="#daihe">待核实的 {pendingCount} 家</a>}
+  </nav>
+
+  <div class="rv-wrap">
+    <div>
+      <section id="mingdan">
+        <h2>{filled.length} 家梯子测评</h2>
+        <p>点名称进入完整测评。名次是编辑推荐顺序，价格与优惠码每月核对。</p>
+        <ol class="rv">
+          {filled.map((a) => (
+            <li>
+              <BrandMark a={a} size={52} />
+              <div>
+                <h3>
+                  <span class="rv-no">No.{a.rank}</span>
+                  <a href={`/ceping/${a.slug}/`}>{a.name}测评</a>
+                  {a.top && <span class="tag top">主推</span>}
+                  {a.dataFrom === 'third' && <span class="tag sample">第三方资料</span>}
+                </h3>
+                <p class="rv-say">{a.summary}</p>
+                <p class="rv-facts">
+                  <b>{a.plan}</b>（{a.priceNote}）· {a.plans.length} 档套餐 · {a.lines} · 协议 {a.protocols}{a.founded && <> · {a.founded}开业</>}
+                </p>
+                <p class="rv-facts">
+                  {a.coupon && <>优惠码 <code>{a.coupon.code}</code> · </>}
+                  {a.speedtest ? <>测速截图 {a.speedtest.testedAt.slice(0, 10)}</> : '暂无测速截图'}
+                  · <a href={`/ceping/${a.slug}/`}>看{a.name}完整测评</a>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="fenlei">
+        <h2>按情况找测评</h2>
+        <div class="cols">
+          <div class="card"><h3>想按月付、随时能停</h3><p>{monthly.map((a) => <a class="tag" href={`/ceping/${a.slug}/`}>{a.name} ¥{a.priceFrom}</a>)}</p></div>
+          <div class="card"><h3>想要最低的月均成本（年付）</h3><p>{annual.map((a) => <a class="tag" href={`/ceping/${a.slug}/`}>{a.name} 约¥{a.priceFrom}</a>)}</p></div>
+          <div class="card"><h3>想要官方客户端、不折腾</h3><p>{own.map((a) => <a class="tag" href={`/ceping/${a.slug}/`}>{a.name}</a>)}</p></div>
+        </div>
+      </section>
+
+      <CepingMore />
+      <ScoreDetail />
+      <SpeedOverview />
+
+      <section id="fangfa" class="prose">
+        <h2>测评怎么做</h2>
+        <p>每篇测评用同一套字段，但信息分两种来源，页面上分开标注：</p>
+        <ul>
+          <li><strong>品牌资料</strong>：{filled.filter((a) => a.dataFrom === 'own').length} 家的入门价格、流量、线路、协议、客户端、AI 与流媒体说法。核实于 {DATA_VERIFIED}，以官网结算页为准。</li>
+          <li><strong>第三方公开资料</strong>：每家的完整套餐表，以及标了「第三方资料」的品牌的基础信息。整理自其他网站，尚未核实。</li>
+          <li><strong>本站测速截图</strong>：{withShot.length} 家有截图，每张都写明测试时间、工具和图中协议。截图只代表测试那一刻，不用来给各家排名次。</li>
+        </ul>
+        <p>AI 和流媒体解锁本站没有测试，测评页里如实标为「未测试」。完整说明见<a href="/fangfa/">测评方法与数据来源</a>，推广关系见<a href="/pilu/">推广披露</a>。</p>
+      </section>
+
+      <section id="wenda" class="faq">
+        <h2>梯子测评常见问题</h2>
+        {faq.map((i) => <details><summary>{i.q}</summary><p>{i.a}</p></details>)}
+      </section>
+
+      {pendingCount > 0 && (
+        <section id="daihe">
+          <h2>资料待核实的 {pendingCount} 家</h2>
+          <p class="meta">这些品牌已收录，但套餐资料还没核实，暂时没有完整测评。</p>
+          <p>{pending.map((a) => <a class="tag" href={`/ceping/${a.slug}/`}>{a.name}</a>)}</p>
+        </section>
+      )}
+
+      <section>
+        <h2>看完测评，下一步</h2>
+        <p>想直接看结论和选法，回到 <a href="/tizi/">{SITE.year} 梯子推荐总表</a>；按价格档位、线路和协议分组对比，看<a href="/">机场推荐</a>；想看谁最便宜、谁每 GB 最划算，看<a href="/duibi/#paihang">梯子推荐里的价格排行</a>；想把几家并排比，用<a href="/duibi/">价格对比</a>；想自己按条件筛，用<a href="/daquan/">机场品牌库</a>。</p>
+      </section>
+    </div>
+
+    <aside class="rv-side" aria-label="本站主推">
+      <p class="rv-side-k">本站主推 · 第 {main.rank} 名</p>
+      <p class="rv-side-n">{main.name}</p>
+      <p>{main.plan}（{main.priceNote}）</p>
+      <ul>
+        <li>{main.lines}</li>
+        <li>{main.founded}开业</li>
+        {main.coupon && <li>优惠码 {main.coupon.code}</li>}
+      </ul>
+      <a class="btn" href={main.go} target="_blank" rel="sponsored nofollow noopener">去{main.name}官网 ↗</a>
+      <a href={`/ceping/${main.slug}/`}>{main.name}完整测评</a>
+      <p class="meta">推广链接 · 价格来自品牌资料</p>
+    </aside>
+  </div>
+</Base>

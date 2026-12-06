@@ -1,0 +1,26 @@
+---
+// 一家的各项数据评分条
+import type { Airport } from '../data/airports';
+import { DIMS, scoreOf } from '../lib/scores';
+interface Props { a: Airport }
+const { a } = Astro.props;
+const s = scoreOf(a.slug);
+---
+{s && (
+  <section class="obs" style={`--acc:${a.accent ?? '#4f9cf9'}`} aria-label={`${a.name}数据评分`}>
+    <div class="obs-head">
+      <div class="obs-title"><small>Data Score</small>{a.name} · 数据评分 <b style="color:var(--acc)">{s.total.toFixed(1)}</b> / 10</div>
+      <span class="sp"></span><span class="badge vendor">按公式计算 · 不含速度与稳定性</span>
+    </div>
+    <div class="bars">
+      {DIMS.map((d) => (
+        <div class="bar-row">
+          <span class="bar-k">{d.name}<small>{d.weight}%</small></span>
+          <span class="bar"><i style={`width:${s[d.key] * 10}%`}></i></span>
+          <span class="bar-v">{s[d.key].toFixed(1)}</span>
+        </div>
+      ))}
+    </div>
+    <div class="obs-foot">各项都按公式算出：月付最低价、每 GB 单价、线路与节点（资料里的说法）、套餐种类、开业年份、资料来源。算法见<a href="/fangfa/">测评方法</a>。</div>
+  </section>
+)}

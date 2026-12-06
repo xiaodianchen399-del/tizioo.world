@@ -1,0 +1,150 @@
+---
+// 免费梯子页的扩充内容：常见类别盘点、怎么判断靠不靠谱、怎么用、使用习惯、什么时候该换付费、一年的真实成本、合规提示。
+import { filled } from '../../data/airports';
+import { annualRank, monthRank, fmt } from '../../lib/rankings';
+const yr = annualRank[0], mo = monthRank[0];
+---
+<section id="leibie">
+  <h2>常见的免费梯子有哪几类，各限什么</h2>
+  <p>把网上能找到的免费梯子按形态分，大致是下面六类。每一类的限制方式不同，适合的场合也不同。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>类别</th><th>长什么样</th><th>一般怎么限</th><th>国内能不能连</th><th>适合拿来做什么</th></tr></thead>
+      <tbody>
+        <tr><td>免费节点订阅</td><td>一条订阅地址，导入 Clash、小火箭就有几十个节点</td><td>不限量，但节点人多、随时失效</td><td>能连，时好时坏</td><td>临时打开一个网页</td></tr>
+        <tr><td>代码仓库里的节点列表</td><td>有人每天自动更新一批公开节点</td><td>不限量，质量参差</td><td>十个里能用两三个</td><td>愿意自己挑节点的人应急</td></tr>
+        <tr><td>品牌 VPN 的免费版</td><td>下载官方 App，注册后有免费额度</td><td>每月限流量，或只开放少数地区、只能一台设备</td><td>多数连不上，少数带混淆的可以</td><td>出差偶尔用</td></tr>
+        <tr><td>应用商店里的「免费 VPN」</td><td>不知名开发者做的 App，打开就能连</td><td>限速、插广告，部分会收集数据</td><td>大多连不上</td><td>不建议用</td></tr>
+        <tr><td>浏览器自带的代理或插件</td><td>浏览器里一个开关</td><td>只代理浏览器里的网页</td><td>看具体产品</td><td>只看网页，不装软件</td></tr>
+        <tr><td>付费梯子的试用或签到流量</td><td>注册后送一两天，或每天签到领一点流量</td><td>流量很少，要注册账号</td><td>能连，线路和付费用户一样</td><td>买之前先试线路</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>前两类是大家说「找免费节点」时指的东西，问题最多。最后一类质量最好，但本站收录的 {filled.length} 家梯子里提供试用的很少。</p>
+</section>
+
+<section id="kaopu">
+  <h2>怎么判断一个免费梯子靠不靠谱</h2>
+  <p>没有哪个免费梯子能打包票。下面六条是能自己动手查的，中了两条以上不靠谱的就别用。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>看什么</th><th>靠谱的样子</th><th>不靠谱的样子</th></tr></thead>
+      <tbody>
+        <tr><td>谁在提供</td><td>有名字的公司或开源项目，查得到历史</td><td>匿名账号、刚注册的频道</td></tr>
+        <tr><td>靠什么赚钱</td><td>有付费版，免费版是引流</td><td>说不清钱从哪来，全靠广告或者干脆不说</td></tr>
+        <tr><td>要不要装程序</td><td>只给订阅地址，用你自己的客户端导入</td><td>必须运行它给的安装包</td></tr>
+        <tr><td>要多少权限</td><td>只要网络权限</td><td>要通讯录、短信、无障碍这类不相干的权限</td></tr>
+        <tr><td>有没有隐私说明</td><td>写明不记录访问内容</td><td>没有，或者写着会和第三方共享数据</td></tr>
+        <tr><td>更新勤不勤</td><td>最近一个月还在更新</td><td>半年没动静</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="zenme-yong" class="prose">
+  <h2>免费梯子怎么用：四步</h2>
+  <ol class="steps">
+    <li><b>装一个客户端</b><span>从官方发布页下载，电脑用 Clash Verge Rev，手机用小火箭或 Clash Meta</span></li>
+    <li><b>导入订阅地址</b><span>把免费订阅的网址粘贴进客户端，不要运行对方给的程序</span></li>
+    <li><b>测一遍延迟</b><span>把显示超时的节点排除，从延迟低的里挑一个</span></li>
+    <li><b>用完就断开</b><span>办完事关掉代理，不要一直挂着</span></li>
+  </ol>
+  <p>客户端的下载和安装见<a href="/kehuduan/">梯子软件</a>，导入订阅的图文步骤见<a href="/jiaocheng/">使用教程</a>。免费节点和付费节点的用法完全一样，区别只在节点本身。</p>
+</section>
+
+<section id="xiguan" class="prose">
+  <h2>用免费梯子的六个习惯</h2>
+  <ul>
+    <li><strong>只做不要紧的事</strong>：查资料、看新闻可以，登录网银、支付、公司邮箱不行。</li>
+    <li><strong>只打开带锁的网站</strong>：地址栏有锁的网站，节点提供者看得到你去了哪，但看不到内容。</li>
+    <li><strong>不在上面注册新账号</strong>：用被很多人共用的 IP 注册，账号很容易被判成异常，之后换了好线路也受影响。</li>
+    <li><strong>重要账号开两步验证</strong>：就算密码被截走，对方也登不进去。</li>
+    <li><strong>定期换订阅</strong>：一条免费订阅用上几周，里面能用的节点会越来越少。</li>
+    <li><strong>留一个付费的备用</strong>：真有急事的时候，免费节点往往正好不能用。</li>
+  </ul>
+</section>
+
+<section id="huan-fufei">
+  <h2>什么时候该从免费梯子换成付费</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>你遇到的情况</th><th>说明什么</th><th>换成哪种付费</th></tr></thead>
+      <tbody>
+        <tr><td>每周都要重新找节点</td><td>花的时间已经比钱贵了</td><td>年付小包，一年 {fmt(yr.c)} 元起</td></tr>
+        <tr><td>想看视频，一直在缓冲</td><td>免费节点的带宽不够</td><td>月付 100GB 以上的档</td></tr>
+        <tr><td>要用 ChatGPT、Claude</td><td>免费节点的 IP 早被限制了</td><td>先买一个月，自己试美国或日本节点</td></tr>
+        <tr><td>工作上要用，不能掉线</td><td>免费的没有人负责修</td><td>月付主力，再加一个不限时流量包备用</td></tr>
+        <tr><td>一个月只用两三次</td><td>包月不划算</td><td>不限时流量包，买一次用很久</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="chengben">
+  <h2>免费梯子真的省钱吗：算一年的账</h2>
+  <p>免费梯子不花钱，花的是时间。按一年算一笔账：</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>免费节点</th><th>年付小包</th><th>月付入门档</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">一年花的钱</th><td>0 元</td><td>{fmt(yr.c)} 元（{yr.a.name}）</td><td>{fmt(mo.c * 12)} 元（{mo.a.name}，{fmt(mo.c)} 元 × 12）</td></tr>
+        <tr><th scope="row">一年花的时间</th><td>每周找一次节点，每次十几分钟，一年十几个小时</td><td>装一次，十分钟</td><td>装一次，十分钟</td></tr>
+        <tr><th scope="row">能不能看视频</th><td>基本不能</td><td>能，流量不多</td><td>能</td></tr>
+        <tr><th scope="row">出问题找谁</th><td>没有人</td><td>客服工单</td><td>客服工单</td></tr>
+        <tr><th scope="row">最大的风险</th><td>隐私和账号安全</td><td>服务商停运，剩余时间作废</td><td>最多亏一个月</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>折下来，年付小包每月不到 {Math.ceil(yr.p.perMonth!)} 元。如果你一年里用梯子超过十几次，付费的那一档已经比免费的省事。</p>
+</section>
+
+<section id="hegui" class="prose">
+  <h2>用免费梯子要注意的边界</h2>
+  <p>不管免费还是付费，都请遵守所在地的法律法规，只用于查资料、学习和工作这类正当用途。免费梯子多一层风险：你不知道同一个节点上别人在做什么，被很多人共用的 IP 更容易被网站限制，也更容易被牵连。这也是不建议把免费梯子当主力的原因之一。</p>
+</section>
+
+<section id="changjian-wenti">
+  <h2>免费梯子最常遇到的六种情况和原因</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>情况</th><th>原因</th><th>能做什么</th></tr></thead>
+      <tbody>
+        <tr><td>导入后节点全部超时</td><td>这批免费节点已经失效，或者订阅地址本身打不开</td><td>换一条订阅；没有别的办法</td></tr>
+        <tr><td>能连上，但网页要等很久</td><td>同一个节点上挤了太多人</td><td>换延迟低的节点，避开晚上八点到十一点</td></tr>
+        <tr><td>打开网站要一直做人机验证</td><td>这个 IP 被太多人用过，网站把它当成可疑来源</td><td>换节点；长期这样只能换付费线路</td></tr>
+        <tr><td>昨天还能用，今天不行了</td><td>免费节点没人维护，被封或到期了</td><td>正常现象，重新找</td></tr>
+        <tr><td>YouTube 能看，ChatGPT 打不开</td><td>这类服务对共用 IP 限制更严</td><td>免费节点基本解决不了</td></tr>
+        <tr><td>账号被提示异地登录或被锁</td><td>节点今天在美国、明天在德国，网站觉得不对劲</td><td>不要用免费梯子登录重要账号</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="guonei" class="prose">
+  <h2>为什么很多免费 VPN 在国内连不上</h2>
+  <p>应用商店里评分很高的免费 VPN，多数是给海外用户做的：他们用它是为了在公共 Wi-Fi 上保护隐私，不是为了跨境访问。这类 VPN 用的是标准协议，特征明显，在国内网络下很容易在握手阶段就被拦下来，表现是一直转圈或提示连接失败。</p>
+  <p>能在国内用的，要么协议做过专门处理，要么走的是中转线路。这两样都要花钱维护，所以真正能长期稳定连上的免费方案很少。看到「永久免费、不限流量、国内可用」同时出现，基本可以判断不靠谱。</p>
+</section>
+
+<section id="sanzhong">
+  <h2>免费梯子、试用、最便宜的付费，三种放在一起比</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>免费节点</th><th>付费梯子的试用或签到</th><th>最便宜的月付</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">花多少</th><td>0 元</td><td>0 元，要注册</td><td>{fmt(mo.c)} 元一个月</td></tr>
+        <tr><th scope="row">流量</th><td>不限，但基本跑不动</td><td>很少，够试一下</td><td>{mo.p.flow.replace('/月', '')}</td></tr>
+        <tr><th scope="row">能用多久</th><td>几小时到几天</td><td>一两天，或每天签到续</td><td>一个月</td></tr>
+        <tr><th scope="row">线路</th><td>不知道</td><td>和付费用户一样</td><td>服务商的正式线路</td></tr>
+        <tr><th scope="row">看视频</th><td>基本不行</td><td>流量不够</td><td>可以</td></tr>
+        <tr><th scope="row">隐私风险</th><td>高</td><td>和付费一样</td><td>有明确的服务商</td></tr>
+        <tr><th scope="row">适合</th><td>临时打开一个网页</td><td>买之前试线路</td><td>想先用一个月再决定的人</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="xiaojie" class="prose">
+  <h2>小结：免费梯子该怎么用</h2>
+  <p>免费梯子有它的位置：临时查个资料、付费的那条正好出故障时顶一下。把它当主力会很累，要不停找节点，还要担心账号安全。如果你发现自己每周都在找新的免费节点，那说明你的用量已经值得花钱了：年付小包一年 {fmt(yr.c)} 元起，月付 {fmt(mo.c)} 元起，都比花掉的时间便宜。哪家值得买，看<a href="/tizi/">梯子推荐</a>；怕选错，看<a href="/bikeng/">避坑预警</a>里的选购清单。</p>
+</section>

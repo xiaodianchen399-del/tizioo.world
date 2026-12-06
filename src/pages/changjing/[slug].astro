@@ -1,0 +1,66 @@
+---
+// 梯子专题页：/changjing/<slug>/ ，承接「XX梯子推荐」。正文链回首页的梯子推荐总表。
+import Base from '../../layouts/Base.astro';
+import RankList from '../../components/RankList.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import Faq from '../../components/Faq.astro';
+import { SITE } from '../../site';
+import { TOPICS } from '../../data/topics';
+import { filled } from '../../data/airports';
+import { clients } from '../../data/clients';
+import { faqLd, listLd, articleLd } from '../../lib/seo';
+
+export function getStaticPaths() { return TOPICS.map((t) => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props;
+const list = filled.filter(t.pick).sort(t.sort ?? ((a, b) => a.rank - b.rank));
+const others = filled.filter((a) => !t.pick(a));
+const client = t.client ? clients.find((c) => c.slug === t.client) : undefined;
+const url = `/changjing/${t.slug}/`;
+const title = `${t.kw} ${SITE.year}：${list.length} 家怎么选、要注意什么 | ${SITE.name}`;
+const rest = TOPICS.filter((x) => x.slug !== t.slug);
+---
+<Base
+  title={title} description={t.desc} ogType="article" noindex={list.length === 0}
+  crumbs={[{ label: '梯子专题', href: '/changjing/' }, { label: t.kw, href: url }]}
+  jsonld={[listLd(t.kw, list), articleLd({ title, description: t.desc, url, date: SITE.updated }), faqLd(t.faq)]}
+>
+  <h1>{t.kw}</h1>
+  <p class="lead">{t.lead}</p>
+  <p class="meta">最近核对 <time datetime={SITE.updated}>{SITE.updated}</time> · 共 {list.length} 家 · 全部品牌见 <a href="/tizi/">{SITE.year} 梯子推荐总表</a></p>
+
+  <section>
+    <h2>{t.kw}名单</h2>
+    <p>{t.rule}</p>
+    <RankList list={list} />
+  </section>
+
+  {t.body.map((s) => (
+    <section class="prose">
+      <h2>{s.h}</h2>
+      {s.p.map((x) => <p>{x}</p>)}
+    </section>
+  ))}
+
+  {client && (
+    <section class="prose">
+      <h2>用 {client.name} 导入订阅的步骤</h2>
+      <ol>{client.steps.map((x) => <li>{x}</li>)}</ol>
+      <ul>{client.notes.map((x) => <li>{x}</li>)}</ul>
+      <p>官方下载和更多说明见 <a href={`/kehuduan/${client.slug}/`}>{client.name}</a>；其他软件见<a href="/kehuduan/">梯子软件</a>；导入后连不上见<a href="/jiaocheng/dingyue-gengxin-shibai/">排查步骤</a>。</p>
+    </section>
+  )}
+
+  <section>
+    <h2>名单内品牌对比</h2>
+    <CompareTable list={list} />
+    {others.length > 0 && <p class="meta">没有入选的 {others.length} 家并不是不能用，只是不符合上面的入选规则，在<a href="/daquan/">机场品牌库</a>里可以查到。</p>}
+  </section>
+
+  <Faq items={t.faq} heading={`${t.kw}常见问题`} />
+
+  <section>
+    <h2>其他梯子专题</h2>
+    <p>{rest.map((x) => <a class="tag" href={`/changjing/${x.slug}/`}>{x.kw}</a>)}</p>
+    <p>想看全部品牌的顺序、价格和选法，回到 <a href="/tizi/">梯子推荐</a>；想按线路、协议和价格档位细比，看 {SITE.year} <a href="/">机场推荐</a>。</p>
+  </section>
+</Base>

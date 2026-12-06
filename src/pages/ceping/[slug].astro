@@ -1,0 +1,337 @@
+---
+// 品牌测评页。每家的章节顺序和专属小节由它自己的数据决定（年付折算 / 新品牌 / 大流量 / AI / 节点调度 / 中间档），
+// 不是同一个模板换名字。
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import BrandSnapshot from '../../components/BrandSnapshot.astro';
+import SpeedReport from '../../components/SpeedReport.astro';
+import SpeedRead from '../../components/SpeedRead.astro';
+import { FOUND } from '../../data/found';
+import { readOf } from '../../data/speedread';
+import AvailabilityMatrix from '../../components/AvailabilityMatrix.astro';
+import PlanTable from '../../components/PlanTable.astro';
+import ScoreBars from '../../components/ScoreBars.astro';
+import ThirdPartyScores from '../../components/ThirdPartyScores.astro';
+import { SITE, CATS } from '../../site';
+import { airports, ranked, filled, SPEEDTEST_REVIEW } from '../../data/airports';
+import { articleLd, faqLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return airports.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const url = `/ceping/${a.slug}/`;
+const st = a.speedtest;
+const fd = FOUND[a.slug];
+const stDate = st?.testedAt.slice(0, 10);
+const price = a.priceFrom ?? 0;
+const year = parseInt(a.founded) || 0;
+
+// —— 这家属于哪种情况 ——
+const annual = a.priceNote === '年付折算';
+const isNew = year >= 2025;
+const isAi = a.cats.includes('ai');
+const isNodes = /节点/.test(a.lines);
+const bigFlow = !annual && (a.gb ?? 0) >= 150;
+const mid = !annual && !bigFlow && !isNodes && !isAi;
+
+// —— 同档位的其他品牌 ——
+const tierOf = (x: typeof a) => (x.priceNote === '年付折算' ? '年付折算、月均 10 元以内' : x.priceFrom! < 16 ? '月付 15 元档' : x.priceFrom! <= 20 ? '月付 18 到 20 元档' : '月付 25 元档');
+const tier = a.sample ? '' : tierOf(a);
+const peers = a.sample ? [] : filled.filter((x) => tierOf(x) === tier);
+const monthly = filled.filter((x) => x.priceNote !== '年付折算').sort((x, y) => (x.perGb ?? 9) - (y.perGb ?? 9));
+const cheapestMonthly = [...monthly].sort((x, y) => x.priceFrom! - y.priceFrom!).filter((x, _, arr) => x.priceFrom === arr[0].priceFrom);
+const perGbRank = monthly.findIndex((x) => x.slug === a.slug) + 1;
+
+// —— 章节顺序 ——
+const order: string[] = a.sample
+  ? []
+  : [
+      ...(annual ? ['annual', 'snapshot', 'story'] : isAi ? ['snapshot', 'ai', 'matrix', 'story'] : isNodes ? ['snapshot', 'nodes', 'story'] : bigFlow ? ['snapshot', 'story', 'flow'] : ['snapshot', 'mid', 'story']),
+    ];
+if (isNew) order.splice(order.indexOf('snapshot') + 1, 0, 'new');
+if (!a.sample) {
+  if (st) order.push('speed');
+  if (!order.includes('matrix')) order.push('matrix');
+  if (a.plans.length > 0) order.splice(order.indexOf('snapshot') + 1, 0, 'plans');
+  order.push('client', 'proscons', 'fit', 'risk');
+}
+
+const title = `${a.name}怎么样？${SITE.year} ${a.name}测评：${annual ? '年付折算价、' : `${price} 元月付、`}${a.plans.length} 档套餐价格${st ? '与测速截图' : ''} | ${SITE.name}`;
+const description = a.sample
+  ? `${a.name}测评：${a.name}在本站梯子推荐榜排第 ${a.rank} 名，套餐价格、线路与解锁情况待核实。`
+  : `${a.name}测评：${a.summary}入门套餐 ${a.plan}，全部 ${a.plans.length} 档套餐价格一表列清。${st ? `附 ${stDate} 的节点测速截图、` : '附'}同档位对比${a.coupon ? '、优惠码' : ''}与适合人群。${a.dataFrom === 'third' ? '资料来自第三方，待核实。' : ''}`;
+const cats = CATS.filter((c) => a.cats.includes(c.slug));
+const near = ranked.filter((x) => x.slug !== a.slug && Math.abs(x.rank - a.rank) <= 2).slice(0, 4);
+
+// FAQ 只放正文里真正回答过的问题
+const faq = a.sample
+  ? []
+  : [
+      { q: `${a.name}适合什么人用？`, a: `${a.fit}。不太适合：${a.notFor}。` },
+      {
+        q: `${a.name}多少钱？`,
+        a: annual
+          ? `入门套餐是${a.plan}。这是年付折算后的月均价，按折算价估算一次要付约 ${Math.round(price * 12)} 元，实际金额以官网结算页为准。`
+          : `入门套餐是 ${a.plan}，按月付费，折合每 GB 约 ${a.perGbText} 元。具体价格以官网结算页为准。`,
+      },
+      ...(a.coupon ? [{ q: `${a.name}有优惠码吗？`, a: `有，优惠码是 ${a.coupon.code}。${a.coupon.note}。优惠码可能随时失效，以结算页显示为准。` }] : []),
+      ...(st ? [{ q: `${a.name}的测速截图能说明它很稳定吗？`, a: `不能。截图只记录了 ${stDate} 那一次测试的结果，不代表长期表现，也不能证明 AI 或流媒体能否解锁。` }] : []),
+      ...(isNew ? [{ q: `${a.name}是新机场，可以买吗？`, a: `${a.name}${year} 年才开业，长期运营表现还没有记录。要买的话只买月付，不要一次买长周期。` }] : []),
+    ];
+---
+<Base
+  title={title}
+  description={description}
+  keywords={`${a.name}怎么样,${a.name}测评,${a.name}官网,${a.name}优惠码,${a.name}梯子,${a.name}机场,${a.name}价格`}
+  ogType="article"
+  published={a.verifiedAt}
+  modified={a.updated}
+  noindex={!a.indexable}
+  crumbs={[{ label: '测评', href: '/ceping/' }, { label: a.name, href: url }]}
+  jsonld={a.indexable ? [articleLd({ title, description, url, date: a.verifiedAt, updated: a.updated }), faqLd(faq)] : []}
+>
+  <article>
+    <h1>{a.name}怎么样？{SITE.year} {a.name}测评</h1>
+    {a.summary && <p class="lead">{a.summary}</p>}
+    <p class="meta">
+      <a href="/tizi/">梯子推荐榜</a>第 {a.rank} 名{a.top && '（本站主推）'}
+      {a.dataFrom === 'own' && <> · 资料核实于 <time datetime={a.verifiedAt}>{a.verifiedAt}</time></>}
+      {a.dataFrom === 'third' && <> · 第三方资料，{a.planSrc?.date} · 待核实</>}
+      {!a.sample && <> · <a href="/fangfa/">数据来源说明</a></>}
+    </p>
+    {a.sample && (
+      <p class="notice">{a.name}的套餐资料待核实，这一页暂时设为 noindex。在 src/data/airports.ts 的 DETAILS 里填好 {a.slug} 这一项后，页面会自动补全。</p>
+    )}
+    {!a.sample && !a.indexable && (
+      <p class="notice">本页带有测速截图，测速资料的审核状态是「待审核」，所以暂时设为 noindex。核对完成后把 src/data/airports.ts 里的 SPEEDTEST_REVIEW 改成 approved 即可收录。</p>
+    )}
+    {a.url && (
+      <div class="actions">
+        <a class="btn" href={a.go} target="_blank" rel="sponsored nofollow noopener">去{a.name}官网（推广链接）↗</a>
+        {a.coupon && <span class="btn ghost">优惠码 {a.coupon.code}</span>}
+      </div>
+    )}
+
+    {order.map((key) => (
+      <>
+        {key === 'snapshot' && (
+          <>
+            <h2>{a.name}基本信息</h2>
+            <BrandSnapshot a={a} />
+            <ScoreBars a={a} />
+            <ThirdPartyScores a={a} />
+            <ul>
+              {a.clientNote && <li>客户端：{a.clientNote}</li>}
+              {a.payment && <li>支付方式：{a.payment}</li>}
+              {a.nodes && <li>节点与设备（第三方资料：{a.nodes.srcName}，{a.nodes.date}，未核实）：{a.nodes.count}；地区有{a.nodes.regions}；倍率 {a.nodes.rate}；设备数 {a.nodes.devices}</li>}
+              {a.coupon && <li>优惠码：<code>{a.coupon.code}</code>（{a.coupon.note}），在结算页填写，更多见<a href="/youhuima/">优惠码汇总</a></li>}
+            </ul>
+          </>
+        )}
+
+        {key === 'plans' && (
+          <>
+            <h2>{a.name}全部套餐与价格</h2>
+            <PlanTable a={a} />
+          </>
+        )}
+
+        {key === 'annual' && (
+          <>
+            <h2>{a.name}的「约 {price} 元/月」实际要付多少</h2>
+            <p>
+              这个价格是<strong>年付折算</strong>出来的月均价，不是按月付的价格。按折算价估算，一次要付约 <strong>{Math.round(price * 12)} 元</strong>，换来每月 {a.gb}GB、全年约 {a.gb! * 12}GB 的流量。实际年付金额和折扣以官网结算页为准。
+            </p>
+            <p>
+              如果你不想一次付一年，本站收录的品牌里月付门槛最低的是{cheapestMonthly.map((x, i) => <>{i > 0 && '和'}<a href={`/ceping/${x.slug}/`}>{x.name}</a></>)}（{cheapestMonthly[0].priceFrom} 元/月）。两种价格不能直接比，对照见<a href="/duibi/">价格对比</a>。
+            </p>
+          </>
+        )}
+
+        {key === 'new' && (
+          <>
+            <h2>{a.name}是 {year} 年的新品牌，要注意什么</h2>
+            <p>
+              {a.name}{year} 年才开业，本站没有它的长期运营记录。新品牌不等于不好，但能参考的信息少。建议只买月付，用满一个月再决定是否续费，不要因为折扣买长周期。停运前常见的信号见<a href="/bikeng/jichang-paolu-xinhao/">机场跑路前有哪些信号</a>。
+            </p>
+          </>
+        )}
+
+        {key === 'flow' && (
+          <>
+            <h2>每月 {a.gb}GB 大概能用多久</h2>
+            <p>
+              按 1080p 视频每小时约 2GB、4K 每小时约 7GB 粗略估算，{a.gb}GB 大约够看 {Math.round(a.gb! / 2)} 小时 1080p，或 {Math.round(a.gb! / 7)} 小时 4K。只看网页、聊天和用 AI 工具的话基本用不完。
+            </p>
+            <p>
+              {a.name}折合每 GB 约 {a.perGbText} 元，在本站收录的 {monthly.length} 家月付品牌里按每 GB 成本排第 {perGbRank}。注意节点倍率会让实际消耗变快，见<a href="/baike/jichang-beilv/">机场倍率是什么</a>。
+            </p>
+          </>
+        )}
+
+        {key === 'ai' && (
+          <>
+            <h2>用{a.name}跑 AI 工具前要知道的</h2>
+            <p>
+              {a.name}的品牌资料把 ChatGPT、Claude、Gemini 列为重点场景，这是它和同价位品牌最大的不同。但这是<strong>品牌说法</strong>，本站没有做过 AI 可用性测试。AI 服务能不能用，取决于节点所在地区和 IP 是否被大量共用，会随时变化。
+            </p>
+            <p>建议买月付后先用你常用的那个 AI 工具试几天。同类品牌见 <a href="/jichang/ai/">AI 机场推荐</a>。</p>
+          </>
+        )}
+
+        {key === 'nodes' && (
+          <>
+            <h2>60+ 节点和三网优化，对你有什么用</h2>
+            <p>
+              节点多，意味着某个地区的节点拥堵或失效时有别的可换；三网优化是指对电信、联通、移动三家宽带分别做了入口适配；智能负载均衡是把用户自动分到不那么挤的节点上。这些都是{a.name}品牌资料里的说法，本站没有逐项核实。
+            </p>
+            <p>需要注意：{a.name}的资料没有标注专线类型。如果你认准专线，看 <a href="/jichang/zhuanxian/">IEPL / IPLC 专线机场推荐</a>；专线是什么见 <a href="/baike/iepl-iplc/">IEPL 和 IPLC 专线</a>。</p>
+          </>
+        )}
+
+        {key === 'mid' && (
+          <>
+            <h2>{price} 元档里，{a.name}处在什么位置</h2>
+            <p>
+              {a.name}月付 {price} 元、每月 {a.gb}GB，折合每 GB 约 {a.perGbText} 元。在本站收录的 {monthly.length} 家月付品牌里，按每 GB 成本从低到高排第 {perGbRank}；最低的是<a href={`/ceping/${monthly[0].slug}/`}>{monthly[0].name}</a>（约 {monthly[0].perGbText} 元）。
+            </p>
+            <p>每 GB 成本只是一个角度，没有算节点倍率，也不反映线路质量。倍率见<a href="/baike/jichang-beilv/">机场倍率是什么</a>。</p>
+          </>
+        )}
+
+        {key === 'story' && (
+          <>
+            <h2>{a.name}和同档位品牌的区别</h2>
+            {a.story ? <p>{a.story}{a.dataFrom === 'third' && '以上数字都来自第三方整理的套餐表，本站没有核实，也没有它的测速截图。'}</p> : <p>下表把{a.name}和同档位的其他品牌放在一起。{a.name}的资料来自第三方网站，本站还没有核实，也没有它的测速截图。</p>}
+            {peers.length > 1 && (
+              <div class="obs" style={`--acc:${a.accent}`}>
+                <div class="obs-head">
+                  <div class="obs-title"><small>Peer Comparison</small>{tier}</div>
+                  <span class="sp"></span><span class="badge vendor">Vendor Data · 品牌资料</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>品牌</th><th>入门套餐</th><th>每 GB</th><th>协议</th><th>开业</th><th>自研客户端</th></tr></thead>
+                    <tbody>
+                      {peers.map((x) => (
+                        <tr class={x.slug === a.slug ? 'me' : undefined}>
+                          <th scope="row">{x.slug === a.slug ? x.name : <a href={`/ceping/${x.slug}/`}>{x.name}</a>}</th>
+                          <td class="num">{x.plan}</td>
+                          <td class="num">{x.perGbText}</td>
+                          <td>{x.protocols}</td>
+                          <td class="num">{x.founded.replace(' 年', '')}</td>
+                          <td>{/自研/.test(x.clientNote ?? '') ? '有' : '未提及'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {key === 'speed' && (
+          <>
+            <h2>{a.name}测速截图（{stDate}）</h2>
+            <SpeedReport a={a} />
+            {readOf(a.slug) && <><h3>截图里各地区的延迟和速度</h3><SpeedRead a={a} /></>}
+            <p>这张图能说明的只有一件事：在图中的时间和测试条件下，得到过图中的结果。它不能证明长期稳定，也不能拿来和别家排名次。测试方法见<a href="/fangfa/">测评方法与数据来源</a>。</p>
+          </>
+        )}
+
+        {key === 'matrix' && (
+          <>
+            <h2>{a.name}能用 AI 和流媒体吗</h2>
+            <AvailabilityMatrix a={a} />
+            {fd?.unlock?.length && (
+              <>
+                <h3>第三方网站对{a.name}的解锁标注</h3>
+                <ul>{fd.unlock.map((u) => <li>{u.src}（{u.date}，{u.how}）：{u.list}。</li>)}</ul>
+                <p class="meta">以上是别的网站的说法，本站没有复核。解锁取决于节点 IP，随时会变，买月付后先自己试。</p>
+              </>
+            )}
+            {fd?.speed && (
+              <>
+                <h3>第三方同环境测速里的{a.name}</h3>
+                <p>ClashWiki 在 {fd.speed.date} 用同一套环境（珠海联通 9Gbps、32 线程）测得：节点可用率 {fd.speed.avail}；平均下载和延迟，香港 {fd.speed.hk}，新加坡 {fd.speed.sg}，日本 {fd.speed.jp}，台湾 {fd.speed.tw}，美国 {fd.speed.us}（单位 Mbps）。和其他几家的对照见<a href="/#cesu-disanfang">第三方同环境测速</a>。</p>
+              </>
+            )}
+            {fd?.note && <p>{fd.note}。</p>}
+          </>
+        )}
+
+        {key === 'client' && (
+          <>
+            <h2>{a.name}用什么客户端</h2>
+            <p>
+              品牌资料：{a.clientNote}。
+              {/自研/.test(a.clientNote ?? '') ? '嫌麻烦可以直接用官方客户端；' : ''}想用第三方客户端的话，电脑用 <a href="/kehuduan/clash-verge/">Clash Verge Rev</a>，iPhone 用 <a href="/kehuduan/shadowrocket/">Shadowrocket</a>，安卓用 <a href="/kehuduan/clash-meta-android/">Clash Meta for Android</a>。
+            </p>
+            <p>
+              导入步骤见 <a href="/jiaocheng/clash-verge-daoru-dingyue/">Clash Verge 导入订阅</a>和<a href="/jiaocheng/xiaohuojian-daoru-dingyue/">小火箭添加订阅</a>；导入后连不上，按<a href="/jiaocheng/dingyue-gengxin-shibai/">订阅更新失败排查</a>走一遍。
+              {/IEPL/.test(a.lines) && <> 资料里提到的 IEPL 是什么，见 <a href="/baike/iepl-iplc/">IEPL 和 IPLC 专线</a>。</>}
+            </p>
+          </>
+        )}
+
+        {key === 'proscons' && (
+          <>
+            <h2>{a.name}的优点与不足</h2>
+            <div class="cols">
+              <div class="card"><h3>优点</h3><ul class="plain">{a.pros.map((x) => <li>{x}</li>)}</ul></div>
+              <div class="card"><h3>不足</h3><ul class="plain">{a.cons.map((x) => <li>{x}</li>)}</ul></div>
+            </div>
+          </>
+        )}
+
+        {key === 'fit' && (
+          <>
+            <h2>{a.name}适合谁，不适合谁</h2>
+            <p><strong>适合：</strong>{a.fit}。</p>
+            <p><strong>不太适合：</strong>{a.notFor}。</p>
+            {cats.length > 0 && <p>入选分类：{cats.map((c) => <a class="tag" href={`/jichang/${c.slug}/`}>{c.keyword}</a>)}</p>}
+          </>
+        )}
+
+        {key === 'risk' && (
+          <>
+            <h2>下单前的风险提示</h2>
+            <ul>
+              {a.caution && <li>{a.caution}</li>}
+              {annual
+                ? <li>这家的低价要靠年付才能拿到，这和本站「先买短周期验证」的建议有冲突。介意的话，先看它有没有月付或季付档，或选一家月付品牌。</li>
+                : <li>先买一个月，在自己的宽带和手机网络下用过晚高峰，再考虑更长周期。</li>}
+              <li>机场没有长期保障，随时可能停运，判断方法见<a href="/bikeng/jichang-paolu-xinhao/">机场跑路前有哪些信号</a>。</li>
+            </ul>
+          </>
+        )}
+      </>
+    ))}
+
+    {!a.sample && (
+      <>
+        <Faq items={faq} heading={`${a.name}常见问题`} />
+
+        <h2>信息来源与更新时间</h2>
+        <ul>
+          <li>入门价、线路、协议、客户端、解锁说法：{a.source}{a.dataFrom === 'own' && `，核实于 ${a.verifiedAt}`}。</li>
+          {a.planSrc && <li>全部套餐表：第三方公开资料（<a href={a.planSrc.url} target="_blank" rel="nofollow noopener">{a.planSrc.name}</a>，{a.planSrc.date}），待核实。</li>}
+          {st && <li>测速截图：本站保留的原始截图，测于 {st.testedAt}（CST）；审核状态：{SPEEDTEST_REVIEW === 'approved' ? '已审核' : '待审核'}。</li>}
+          <li>优点、不足、适合人群：本站根据上面的资料整理。</li>
+          <li>官网地址：待核实。页面上的「去官网」是推广链接，见<a href="/pilu/">推广披露</a>。</li>
+          <li>页面最近更新：{a.updated}。</li>
+        </ul>
+      </>
+    )}
+
+    <h2>排名相邻的机场</h2>
+    <div class="grid">
+      {near.map((o) => (
+        <a class="card" href={`/ceping/${o.slug}/`}><h3>第 {o.rank} 名 · {o.name}</h3>{o.summary && <p>{o.summary}</p>}</a>
+      ))}
+    </div>
+    <p>按价格档位、线路和协议分组对比，看 {SITE.year} <a href="/">机场推荐</a>；各项价格排名看<a href="/duibi/#paihang">梯子推荐里的价格排行</a>；全部品牌见<a href="/daquan/">机场品牌库</a>，横向比较见<a href="/duibi/">价格对比</a>。</p>
+  </article>
+</Base>

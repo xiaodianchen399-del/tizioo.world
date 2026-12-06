@@ -1,0 +1,42 @@
+---
+// 栏目页右侧随屏栏：本页目录、主推卡片、推荐前三、相关栏目。手机上排到正文后面。
+import { ranked } from '../data/airports';
+import { PITCH } from '../data/pitch';
+import { fmt } from '../lib/rankings';
+interface Props { toc: [string, string][]; word?: '梯子' | '机场' }
+const { toc, word = '梯子' } = Astro.props;
+const a = ranked[0];
+const yr = a.plans.filter((x) => x.type === '年付').sort((x, y) => x.price - y.price)[0];
+const mo = a.plans.filter((x) => x.type === '月付').sort((x, y) => x.price - y.price)[0];
+const path = Astro.url.pathname;
+const more = [['/', '机场推荐'], ['/tizi/', '梯子推荐'], ['/ceping/', '梯子测评'], ['/duibi/', '价格对比'], ['/kehuduan/', '梯子软件'], ['/jiaocheng/', '使用教程'], ['/baike/', '新手入门'], ['/bikeng/', '避坑预警'], ['/mianfei/', '免费梯子']].filter(([h]) => h !== path);
+---
+<aside class="ga" aria-label="侧栏">
+  <nav class="ga-box" aria-label="本页目录">
+    <p class="ga-k">本页目录</p>
+    <ol>{toc.map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ol>
+  </nav>
+  <div class="ga-box ga-pick">
+    <p class="ga-k">本站主推 · 第 1 名</p>
+    <p class="ga-name">{a.name}</p>
+    <p class="ga-price">{yr ? <><b>¥{fmt(yr.price)}</b>/年起</> : a.plan}{mo && <span>月付 ¥{fmt(mo.price)} · {mo.flow.replace('/月', '')}</span>}</p>
+    <ul>
+      <li>{a.founded}开业</li>
+      <li>年付、月付、不限时包都有</li>
+      {a.coupon && <li>优惠码 {a.coupon.code}，{a.coupon.note}</li>}
+    </ul>
+    <a class="btn" href={a.go} target="_blank" rel="sponsored nofollow noopener">去{a.name}官网 ↗</a>
+    <a class="ga-more" href={`/ceping/${a.slug}/`}>{a.name}完整测评</a>
+  </div>
+  <div class="ga-box">
+    <p class="ga-k">机场推荐前三</p>
+    <ol class="ga-top">
+      {ranked.slice(0, 3).map((x) => <li><a href={`/ceping/${x.slug}/`}>{x.name}</a><span>{x.plan}</span></li>)}
+    </ol>
+    <a class="ga-more" href="/">看全部 {ranked.length} 家机场推荐</a>
+  </div>
+  <nav class="ga-box" aria-label="相关栏目">
+    <p class="ga-k">相关栏目</p>
+    <p class="ga-links">{more.map(([h, l]) => <a href={h}>{l}</a>)}</p>
+  </nav>
+</aside>

@@ -1,0 +1,87 @@
+---
+import { filled } from '../../data/airports';
+---
+<section id="jianda" class="prose">
+  <h2>梯子是什么：简短回答</h2>
+  <ul>
+    <li><strong>梯子</strong>是翻墙工具的口语叫法，是一类东西的统称，不是某个软件。</li>
+    <li>现在大家买的梯子，绝大多数是<strong>机场</strong>：按月或按年订阅一组节点，价格便宜，要自己装客户端。</li>
+    <li>买了之后你会拿到三样东西：一条<strong>订阅地址</strong>、几十个<strong>节点</strong>、每月固定的<strong>流量</strong>。</li>
+    <li>用起来四步：买套餐、装客户端、导入订阅、选节点连接，见<a href="/jiaocheng/">使用教程</a>。</li>
+  </ul>
+</section>
+
+<section id="yuanli" class="prose">
+  <h2>梯子是怎么工作的</h2>
+  <p>不用梯子时，你的设备直接向网站发请求。用了梯子，请求先加密发到一台海外服务器（叫节点），由它替你访问，再把结果传回来。在网站看来，访问它的是那台节点，所以节点在哪个国家，网站就认为你在哪个国家。</p>
+  <p>默认情况下不是所有流量都走梯子。客户端按规则分流：国内网站直连，海外网站才走节点，所以开着梯子不会拖慢国内访问。</p>
+</section>
+
+<section id="qubie">
+  <h2>梯子、机场、VPN 有什么区别</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>机场（订阅节点）</th><th>VPN（品牌 App）</th><th>自建</th><th>免费梯子</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">怎么用</th><td>买套餐，把订阅导入客户端</td><td>下载官方 App，登录后一键连接</td><td>自己租海外服务器、装代理程序</td><td>找别人分享的节点或免费 App</td></tr>
+        <tr><th scope="row">节点</th><td>几十个，多个地区</td><td>看品牌，通常按国家选</td><td>一台服务器一个节点</td><td>不固定，随时失效</td></tr>
+        <tr><th scope="row">分流</th><td>支持，国内直连</td><td>多数全部走 VPN</td><td>支持，要自己写规则</td><td>看软件</td></tr>
+        <tr><th scope="row">价格</th><td>每月 7 到 25 元起</td><td>通常更贵</td><td>服务器钱加时间成本</td><td>不花钱，花时间</td></tr>
+        <tr><th scope="row">适合</th><td>绝大多数人</td><td>不想装客户端、只偶尔用的人</td><td>懂技术、愿意折腾的人</td><td>临时应急</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>本站收录的 {filled.length} 家都是机场这一类。更细的解释见<a href="/baike/tizi-shi-shenme/">梯子是什么</a>和<a href="/baike/jichang-shi-shenme/">机场是什么</a>。</p>
+</section>
+
+<section id="shuyu">
+  <h2>梯子新手要懂的 14 个术语</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>术语</th><th>一句话解释</th><th>在哪会看到</th></tr></thead>
+      <tbody>
+        <tr><td>节点</td><td>一台海外服务器，决定网站认为你在哪</td><td>客户端的节点列表</td></tr>
+        <tr><td>订阅地址</td><td>一条网址，里面是你能用的全部节点</td><td>梯子的用户中心</td></tr>
+        <tr><td>客户端</td><td>装在设备上、把订阅用起来的软件</td><td><a href="/kehuduan/">梯子软件</a></td></tr>
+        <tr><td>流量</td><td>每月能用的数据量，用完就停或限速</td><td>套餐页</td></tr>
+        <tr><td>倍率</td><td>用 1GB 实际扣几 GB，x2 就是扣双倍</td><td>节点名后面，见<a href="/baike/jichang-beilv/">倍率是什么</a></td></tr>
+        <tr><td>直连</td><td>直接连到海外服务器，便宜，晚上容易慢</td><td>套餐的线路说明</td></tr>
+        <tr><td>中转</td><td>先到国内中转服务器再出去，比直连稳</td><td>套餐的线路说明</td></tr>
+        <tr><td>IEPL / IPLC 专线</td><td>不走公网出口的跨境专线，晚高峰更稳，更贵</td><td>见<a href="/baike/iepl-iplc/">专线是什么</a></td></tr>
+        <tr><td>协议</td><td>客户端和节点之间的通信方式，如 VLESS、Shadowsocks</td><td>见<a href="/baike/xieyi-duibi/">协议怎么看</a></td></tr>
+        <tr><td>系统代理</td><td>让浏览器等软件走梯子的开关</td><td>客户端首页</td></tr>
+        <tr><td>TUN 模式</td><td>接管整台设备流量的开关，游戏要用</td><td>客户端设置</td></tr>
+        <tr><td>规则 / 全局</td><td>规则是国内直连、海外走节点；全局是全部走节点</td><td>客户端的模式切换</td></tr>
+        <tr><td>原生 IP</td><td>IP 归属地和节点所在地一致，流媒体和 AI 更认</td><td>见<a href="/baike/yuansheng-ip/">原生 IP 是什么</a></td></tr>
+        <tr><td>解锁</td><td>这个节点能不能打开 Netflix、ChatGPT 这类挑地区的服务</td><td>套餐页的宣传语</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="zhunbei" class="prose">
+  <h2>新手开始用梯子要准备什么</h2>
+  <ol>
+    <li><strong>想清楚用途和用量</strong>：只看网页、聊天、用 AI，一个月很难超过 20GB；每天看视频要 100GB 以上。算法见<a href="/baike/liuliang-gouyong/">流量够不够用</a>。</li>
+    <li><strong>选一家，先买一个月</strong>：在<a href="/tizi/">梯子推荐</a>里按预算挑，第一次只买月付。</li>
+    <li><strong>装一个客户端</strong>：电脑 Clash Verge Rev，iPhone 小火箭，安卓 Clash Meta。</li>
+    <li><strong>导入订阅，选节点</strong>：十分钟能连上，步骤见<a href="/jiaocheng/">使用教程</a>。</li>
+  </ol>
+</section>
+
+<section id="wujie">
+  <h2>梯子新手最常见的六个误解</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>误解</th><th>实际情况</th></tr></thead>
+      <tbody>
+        <tr><td>装了 Clash 就能翻墙</td><td>Clash 只是客户端，不带节点，还要有一条订阅</td></tr>
+        <tr><td>开了梯子所有流量都走国外</td><td>规则模式下国内网站直连，不走节点</td></tr>
+        <tr><td>用了梯子就匿名了</td><td>服务商知道你连了哪些节点，登录过的网站也认得你</td></tr>
+        <tr><td>套餐写 100GB 就能用 100GB</td><td>要看倍率，常用节点是 2 倍的话只有一半</td></tr>
+        <tr><td>写着支持 ChatGPT 就一定能用</td><td>取决于节点 IP，随时会变，买完要自己试</td></tr>
+        <tr><td>年付便宜就该买年付</td><td>梯子可能随时停运，没用过的先月付</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

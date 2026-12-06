@@ -1,0 +1,130 @@
+---
+// 机场品牌库：搜索 + 筛选 + 排序。没有 JS 时所有品牌照常显示。
+import Base from '../../layouts/Base.astro';
+import { SITE, CATS } from '../../site';
+import { airports, filled, pendingCount, SPEEDTEST_REVIEW } from '../../data/airports';
+import { listLd } from '../../lib/seo';
+
+const title = `机场品牌库 ${SITE.year}：${airports.length} 家机场的价格、线路、协议一处查 | ${SITE.name}`;
+const description = `机场品牌库收录 ${airports.length} 家机场，其中 ${filled.length} 家已整理入门价格、流量、线路、协议、开业时间和测速截图。支持按名称搜索，按价格类型、月价、是否有测速图筛选和排序。`;
+const label = (slug: string) => CATS.find((c) => c.slug === slug)?.label ?? slug;
+const usedCats = CATS.filter((c) => airports.some((a) => a.cats.includes(c.slug)));
+---
+<Base title={title} description={description} crumbs={[{ label: '机场品牌库', href: '/daquan/' }]} jsonld={[listLd('机场品牌库', airports)]}>
+  <h1>机场品牌库</h1>
+  <p class="lead">本站收录的全部机场都在这里。可以按名字搜，也可以按价格类型、月价和有没有测速图筛选。想看推荐顺序，去<a href="/tizi/">梯子推荐</a>；想看按价格档位和线路分组的对比，去<a href="/">机场推荐</a>；想看价格排名，去<a href="/duibi/#paihang">梯子推荐里的价格排行</a>。</p>
+  <p class="meta">共 {airports.length} 家，{filled.length} 家已整理资料，{pendingCount} 家待核实 · 资料核实于 <time datetime={SITE.updated}>{SITE.updated}</time> · <a href="/fangfa/">数据来源说明</a></p>
+
+  <p class="notice">
+    数据状态说明：价格、线路、协议来自品牌资料，不是本站实测；标「第三方资料」的品牌整理自其他网站，尚未核实；测速图是单次测试的截图{SPEEDTEST_REVIEW !== 'approved' && '，目前处于待审核状态'}；标「待核实」的品牌只有名称和推广链接。机场随时可能停运，见<a href="/bikeng/">避坑预警</a>。
+  </p>
+
+  <nav aria-label="按分类查看">
+    {usedCats.map((c) => <a class="tag" href={`/jichang/${c.slug}/`}>{c.keyword}</a>)}
+  </nav>
+
+  <form class="lib-bar" id="lib-bar" role="search" onsubmit="return false">
+    <input type="search" id="q" placeholder="搜索机场名称，如 星岛梦" aria-label="搜索机场名称" autocomplete="off" />
+    <select id="f-type" aria-label="价格类型">
+      <option value="">全部价格类型</option><option value="月付">月付</option><option value="年付折算">年付折算</option>
+    </select>
+    <select id="f-price" aria-label="月价">
+      <option value="">全部月价</option><option value="0-10">10 元以内</option><option value="10-20">10 到 20 元</option><option value="20-999">20 元以上</option>
+    </select>
+    <select id="sort" aria-label="排序">
+      <option value="rank">按推荐顺序</option><option value="price">月价从低到高</option><option value="gb">流量从多到少</option><option value="pergb">每 GB 从低到高</option><option value="year">开业从早到晚</option>
+    </select>
+    <label><input type="checkbox" id="f-speed" /> 有测速图</label>
+    <label><input type="checkbox" id="f-filled" /> 只看已整理资料</label>
+  </form>
+  <p class="lib-count" id="lib-count" aria-live="polite">显示全部 {airports.length} 家</p>
+
+  <div class="grid" id="lib">
+    {airports.map((a) => (
+      <div
+        class="card lib-card"
+        data-name={`${a.name} ${a.slug}`.toLowerCase()}
+        data-type={a.priceNote ?? ''}
+        data-price={a.priceFrom ?? ''}
+        data-gb={a.gb ?? ''}
+        data-pergb={a.perGb ?? ''}
+        data-year={parseInt(a.founded) || ''}
+        data-rank={a.rank}
+        data-speed={a.speedtest ? '1' : ''}
+        data-filled={a.sample ? '' : '1'}
+      >
+        <h3>
+          <a href={`/ceping/${a.slug}/`}>{a.name}</a>
+          {a.top && <span class="tag top" style="margin-left:6px">主推</span>}
+          {a.sample && <span class="tag sample" style="margin-left:6px">待核实</span>}
+          {a.dataFrom === 'third' && <span class="tag sample" style="margin-left:6px">第三方资料</span>}
+        </h3>
+        {a.summary && <p>{a.summary}</p>}
+        {!a.sample && (
+          <div class="k">
+            <span><b>{a.plan}</b></span><span>{a.lines}</span><span>协议 {a.protocols}</span>{a.founded && <span>{a.founded}开业</span>}
+          </div>
+        )}
+        <p>
+          {a.speedtest && <span class="tag">有测速图</span>}
+          {a.cats.map((c) => <a class="tag" href={`/jichang/${c}/`}>{label(c)}</a>)}
+        </p>
+        <p>
+          <a href={`/ceping/${a.slug}/`}>看测评</a>
+          {a.url && <> · <a href={a.go} target="_blank" rel="sponsored nofollow noopener">去官网 ↗</a></>}
+        </p>
+      </div>
+    ))}
+  </div>
+  <div class="lib-empty" id="lib-empty" hidden>
+    没有符合条件的机场。<button type="button" id="lib-reset" class="btn ghost" style="margin-left:8px">清空筛选</button>
+  </div>
+
+  <section>
+    <h2>品牌库怎么用</h2>
+    <ul>
+      <li>名次和「主推」是本站的编辑推荐顺序，不是测速排名，链接是推广链接，见<a href="/pilu/">推广披露</a>。</li>
+      <li>「年付折算」的月价需要一次付一年才能拿到，不能和月付价直接比，对照见<a href="/duibi/">价格对比</a>。</li>
+      <li>资料每月核对一次。发现信息过期，请<a href="/contact/">告诉我们</a>。机器可读的数据在 <a href="/brands.json">brands.json</a>。</li>
+    </ul>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var lib = $('lib'), cards = Array.prototype.slice.call(lib.children);
+      var total = cards.length;
+      function num(el, k) { var v = el.getAttribute('data-' + k); return v === '' ? null : parseFloat(v); }
+      function apply() {
+        var q = $('q').value.trim().toLowerCase(), type = $('f-type').value, pr = $('f-price').value;
+        var sp = $('f-speed').checked, fl = $('f-filled').checked, sort = $('sort').value;
+        var lo = 0, hi = 1e9;
+        if (pr) { var p = pr.split('-'); lo = +p[0]; hi = +p[1]; }
+        var shown = 0;
+        cards.forEach(function (c) {
+          var price = num(c, 'price');
+          var ok = (!q || c.getAttribute('data-name').indexOf(q) > -1)
+            && (!type || c.getAttribute('data-type') === type)
+            && (!pr || (price !== null && price >= lo && price < hi))
+            && (!sp || c.getAttribute('data-speed') === '1')
+            && (!fl || c.getAttribute('data-filled') === '1');
+          c.hidden = !ok; if (ok) shown++;
+        });
+        var key = { price: 'price', gb: 'gb', pergb: 'pergb', year: 'year', rank: 'rank' }[sort];
+        var dir = sort === 'gb' ? -1 : 1;
+        cards.slice().sort(function (a, b) {
+          var x = num(a, key), y = num(b, key);
+          if (x === null && y === null) return num(a, 'rank') - num(b, 'rank');
+          if (x === null) return 1; if (y === null) return -1;
+          return (x - y) * dir || num(a, 'rank') - num(b, 'rank');
+        }).forEach(function (c) { lib.appendChild(c); });
+        $('lib-count').textContent = shown === total ? '显示全部 ' + total + ' 家' : '符合条件的有 ' + shown + ' 家，共 ' + total + ' 家';
+        $('lib-empty').hidden = shown !== 0;
+      }
+      ['q', 'f-type', 'f-price', 'sort', 'f-speed', 'f-filled'].forEach(function (id) {
+        $(id).addEventListener('input', apply); $(id).addEventListener('change', apply);
+      });
+      $('lib-reset').addEventListener('click', function () { $('lib-bar').reset(); apply(); });
+    })();
+  </script>
+</Base>

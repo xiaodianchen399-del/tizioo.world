@@ -1,0 +1,95 @@
+---
+import { filled } from '../../data/airports';
+import { monthRank, fmt } from '../../lib/rankings';
+const young = filled.filter((a) => parseInt(a.founded) >= 2025);
+const unknown = filled.filter((a) => !parseInt(a.founded));
+const life = filled.filter((a) => a.plans.some((p) => p.type === '不限时'));
+---
+<section id="qingdan">
+  <h2>梯子选购避坑清单：买之前、付款时、买之后</h2>
+  <p>把下面九条当成打勾的清单，从头走一遍。每一条都是别人踩过的坑。</p>
+  <h3>买之前</h3>
+  <ul class="check">
+    <li><b>官网不开梯子能打开</b><span>打不开的，梯子断了连续费都做不了</span></li>
+    <li><b>查得到开业时间</b><span>开了不到一年、或者查不到的，只买月付</span></li>
+    <li><b>支持支付宝或微信</b><span>只收加密货币的，出了问题很难追</span></li>
+  </ul>
+  <h3>付款时</h3>
+  <ul class="check">
+    <li><b>选月付，不选多年</b><span>第一次买，周期越短越安全</span></li>
+    <li><b>看清是每月还是每年</b><span>「7 元一个月」多半是年付折算价</span></li>
+    <li><b>看设备数和倍率</b><span>套餐页没写的，付款前问客服</span></li>
+  </ul>
+  <h3>买之后</h3>
+  <ul class="check">
+    <li><b>当晚九点测一次</b><span>晚高峰卡不卡，买的当天就能知道</span></li>
+    <li><b>打开你最常用的服务</b><span>ChatGPT、Netflix 能不能用，自己试了才算</span></li>
+    <li><b>下载 1GB 对一下扣量</b><span>扣得比 1GB 多，就是倍率节点</span></li>
+  </ul>
+</section>
+
+<section id="xinhao">
+  <h2>梯子跑路前的六个信号</h2>
+  <p>跑路很少是一夜之间的事，多数提前几周就有迹象。下面六条中了两条以上，就不要再续费。</p>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>信号</th><th>具体表现</th><th>看到了怎么办</th></tr></thead>
+      <tbody>
+        <tr><td>突然大促</td><td>推出特别便宜的多年套餐、「终身套餐」</td><td>不买，这是在走之前最后收一笔钱</td></tr>
+        <tr><td>节点越来越少</td><td>能用的节点一周比一周少，没有说明</td><td>停止续费，开始找备用</td></tr>
+        <tr><td>客服不回</td><td>工单几天没人理，以前很快</td><td>不再充值</td></tr>
+        <tr><td>官方频道异常</td><td>通知频道很久不更新，群被禁言或解散</td><td>把还能用的日子用完，不续</td></tr>
+        <tr><td>支付方式变少</td><td>支付宝、微信不能付了，只剩加密货币</td><td>不再付款</td></tr>
+        <tr><td>官网打不开</td><td>域名换来换去，或者干脆访问不了</td><td>按下面的办法判断是不是已经跑了</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>每个信号的来龙去脉见<a href="/bikeng/jichang-paolu-xinhao/">跑路前有哪些信号</a>。</p>
+</section>
+
+<section id="panduan" class="prose">
+  <h2>梯子连不上，是不是跑路了：先看三件事</h2>
+  <ol>
+    <li><strong>官网还能不能打开</strong>：关掉梯子直接访问官网和用户中心。能打开、能登录，多半只是节点故障。</li>
+    <li><strong>官方有没有公告</strong>：看通知频道或官网公告。写明在维护、给了恢复时间的，等一等。</li>
+    <li><strong>持续了多久</strong>：某个晚上连不上是常事。节点连续三天以上全部超时，又没有任何说明，才算危险。</li>
+  </ol>
+  <p>三件里中了两件，按跑路处理。只是晚上慢，看<a href="/bikeng/wanshang-ka/">梯子晚上卡怎么办</a>。</p>
+</section>
+
+<section id="zhisun" class="prose">
+  <h2>已经付了钱，怎么减少损失</h2>
+  <ol>
+    <li><strong>马上停掉自动续费</strong>，不再充值。</li>
+    <li><strong>把订阅从客户端里删掉</strong>：服务商失联后，订阅地址可能被别人接手，不要再更新它。</li>
+    <li><strong>换掉重复用的密码</strong>：在那家梯子用过的密码，如果别处也在用，改掉。</li>
+    <li><strong>启用备用线路</strong>：手里有不限时流量包的直接切过去；没有的，买一个月最便宜的月付，现在月付最低是{monthRank[0].a.name}的 {fmt(monthRank[0].c)} 元。</li>
+  </ol>
+  <p>钱基本追不回来。能控制的只有下次：先月付，不买多年套餐。</p>
+</section>
+
+<section id="xianjing">
+  <h2>买梯子最常见的五个套餐陷阱</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>陷阱</th><th>常见表现</th><th>怎么避开</th></tr></thead>
+      <tbody>
+        <tr><td>把年付折算价当月付价</td><td>写着「7 元/月」，付款时要一次付一年</td><td>看清价格后面是「/月」还是「/年」。见<a href="/bikeng/nianfu-haishi-yuefu/">年付还是月付</a></td></tr>
+        <tr><td>倍率虚高</td><td>套餐 100GB，常用节点 2 倍，实际只有 50GB</td><td>买之前看节点列表有没有 x2、x3；下载 1GB 文件对比后台扣量</td></tr>
+        <tr><td>晚上限速</td><td>白天测速很快，晚上九点后视频卡</td><td>买完当晚就测；只买月付，不行就换</td></tr>
+        <tr><td>设备数限制</td><td>买完发现只能两三台设备同时在线</td><td>下单前看套餐说明里的设备数</td></tr>
+        <tr><td>宣传解锁但用不了</td><td>写着支持 ChatGPT、Netflix，实际打不开</td><td>买完第一件事就是试你常用的那个服务，换几个节点各试一次</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="liuyi" class="prose">
+  <h2>本站榜上要多留意的梯子</h2>
+  <p>开业时间短不等于会跑路，但能参考的运营记录少。下面这些只建议月付，不建议一上来就买年付。</p>
+  <ul>
+    <li><strong>2025 年以后开业的 {young.length} 家</strong>：{young.map((a, i) => <>{i > 0 && '、'}<a href={`/ceping/${a.slug}/`}>{a.name}</a>（{a.founded}）</>)}。</li>
+    <li><strong>开业年份查不到的 {unknown.length} 家</strong>：{unknown.map((a, i) => <>{i > 0 && '、'}<a href={`/ceping/${a.slug}/`}>{a.name}</a></>)}。</li>
+  </ul>
+  <p>想留一条备用线路的，{life.length} 家有不限时流量包，买了不用就不扣，名单和价格见<a href="/duibi/">价格对比</a>。</p>
+</section>

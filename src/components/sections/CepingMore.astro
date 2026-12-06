@@ -1,0 +1,77 @@
+---
+// 测评总览页的扩充内容：测评准则、怎么读一篇测评、测评里的词、不同情况先看哪几家、本站测评和别人的区别。
+import { ranked, filled } from '../../data/airports';
+import { FOUND } from '../../data/found';
+import { riskOf } from '../../lib/risk';
+import { annualRank, monthRank } from '../../lib/rankings';
+import LinkList from '../LinkList.astro';
+const shot = filled.filter((a) => a.speedtest);
+const third = filled.filter((a) => !a.speedtest && (FOUND[a.slug]?.speed || FOUND[a.slug]?.gr));
+const names = (l: typeof filled, n = 6) => l.slice(0, n).map((a) => ({ slug: a.slug, name: a.name }));
+---
+<section id="zhunze" class="prose">
+  <h2>梯子测评的五条准则</h2>
+  <ol>
+    <li><strong>套餐写全</strong>：每家把查得到的全部套餐列出来，标明价格、流量、是月付年付还是不限时，并算出折合月价和每 GB 单价，方便横向比。</li>
+    <li><strong>来源分开标</strong>：品牌自己的说法、第三方网站的资料、本站的测速截图，三类信息在页面上用不同的标签区分，不混在一起。</li>
+    <li><strong>速度只写看得见的</strong>：有本站测速截图的，写截图上的读数；没有的，引用第三方的同环境测速或持续监测，并注明是谁、哪天测的；都没有的写「没有」。</li>
+    <li><strong>查不到的不猜</strong>：线路、协议、节点数、开业时间查不到公开资料的，写「没查到」，不推测。</li>
+    <li><strong>不足照写</strong>：测速里慢的地区、月付起步价偏高、运营时间短，这些都写进「不足」。榜上的梯子和本站有推广关系，但推广不改变这些内容。</li>
+  </ol>
+</section>
+
+<section id="zenme-du">
+  <h2>怎么读一篇梯子测评：每一节看什么</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>测评里的小节</th><th>回答什么问题</th><th>看的时候留意</th></tr></thead>
+      <tbody>
+        <tr><td>基本信息</td><td>这家是什么线路、多少钱起、开了多久</td><td>价格类型是年付折算还是月付</td></tr>
+        <tr><td>全部套餐与价格</td><td>各档多少钱、多少流量</td><td>每 GB 单价最低的那一档，往往不是入门档</td></tr>
+        <tr><td>数据评分</td><td>价格、套餐、线路资料综合起来怎么样</td><td>它不含速度，分高不等于快</td></tr>
+        <tr><td>测速截图与读数</td><td>各地区节点的延迟和速度</td><td>看你常用的那个地区，不要只看香港</td></tr>
+        <tr><td>第三方评分和测速</td><td>别的网站怎么测、怎么评的</td><td>来源和日期，以及是不是同一环境测的</td></tr>
+        <tr><td>能用 AI 和流媒体吗</td><td>ChatGPT、Netflix 这类服务的情况</td><td>都是第三方标注或品牌说法，买完要自己试</td></tr>
+        <tr><td>优点与不足</td><td>这家强在哪、弱在哪</td><td>不足里和你用途有关的那一条</td></tr>
+        <tr><td>适合谁，不适合谁</td><td>你是不是它的目标用户</td><td>「不适合」比「适合」更值得看</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="an-qingkuang">
+  <h2>按你的情况，先看哪几篇梯子测评</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>你的情况</th><th>先看这几篇</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td>不想比较，要一个答案</td><td><LinkList items={names(ranked, 3)} /></td><td>本站推荐的前三名</td></tr>
+        <tr><td>只信有测速依据的</td><td><LinkList items={names(shot, 6)} /></td><td>这 {shot.length} 家有本站保留的测速截图</td></tr>
+        <tr><td>想花最少的钱</td><td><LinkList items={annualRank.slice(0, 3).map((h) => ({ slug: h.a.slug, name: h.a.name }))} /></td><td>年付入门价最低的三家</td></tr>
+        <tr><td>只想按月付</td><td><LinkList items={monthRank.slice(0, 3).map((h) => ({ slug: h.a.slug, name: h.a.name }))} /></td><td>月付入门价最低的三家</td></tr>
+        <tr><td>怕跑路</td><td><LinkList items={names(filled.filter((a) => riskOf(a).level === '低'), 6)} /></td><td>风险等级为「低」：开业满三年且资料齐</td></tr>
+        <tr><td>本站没截图但想看数据</td><td><LinkList items={names(third, 6)} /></td><td>有第三方的同环境测速或持续监测</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ci" class="prose">
+  <h2>梯子测评里常见的词</h2>
+  <ul>
+    <li><strong>年付折算</strong>：年付价除以 12 得到的月均价。要一次付一年，不能和月付价直接比。</li>
+    <li><strong>每 GB 单价</strong>：价格除以流量。流量用得多的人，看这个比看入门价准。</li>
+    <li><strong>不限时流量包</strong>：一次买断一定流量，不过期，用完为止。适合当备用。</li>
+    <li><strong>IEPL、IPLC 专线</strong>：不走公网出口的跨境线路，晚高峰更稳，也更贵。是不是真专线从外部很难验证，页面上写的是资料里的说法。</li>
+    <li><strong>延迟和速度</strong>：延迟是反应快慢，影响打开网页的手感；速度是带宽大小，影响看视频和下载。两者不是一回事。</li>
+    <li><strong>同环境测速</strong>：几家在同一台机器、同一条宽带、同一个工具下测出来的结果，只有这种数字才能互相比。</li>
+    <li><strong>解锁</strong>：某个节点能不能打开 Netflix、ChatGPT 这类挑地区的服务。取决于节点 IP，随时会变。</li>
+    <li><strong>风险等级</strong>：本站按开业时间和资料完整度分的低、中、较高三档，只表示第一次买该多谨慎。</li>
+  </ul>
+</section>
+
+<section id="qubie" class="prose">
+  <h2>这里的梯子测评和别处有什么不一样</h2>
+  <p>网上的梯子测评多数会给每家打一个速度分、稳定分。本站没有在同一条件下测过全部 {filled.length} 家，所以不打这种分。取而代之的是三样东西：{shot.length} 家的测速截图和逐地区读数；按公开公式算出来、谁都能复核的数据评分；以及从别的网站查到的测速、监测和解锁标注，逐条写明来源和日期。</p>
+  <p>这样做的结果是，有些梯子的测评里会出现「没查到」「本站没有它的测速截图」。这不代表它差，只代表目前能拿出来的依据少。依据少的，页面上一律建议只买月付。</p>
+</section>

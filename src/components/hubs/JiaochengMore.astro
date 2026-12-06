@@ -1,0 +1,109 @@
+---
+// 使用教程栏目首页的扩充内容：买之前想清楚什么、每一步的细节、手机上怎么挂、连上后检查什么、常见误区、日常技巧。
+import { filled } from '../../data/airports';
+import { monthRank, fmt } from '../../lib/rankings';
+const mo = monthRank[0];
+---
+<section id="xiangqing" class="prose">
+  <h2>挂梯子之前，先想清楚三件事</h2>
+  <h3>一、一个月大概用多少流量</h3>
+  <p>只看网页、聊天、用 AI 工具，一个月很难超过 20GB。流量主要花在视频上：1080p 每小时约 2GB，4K 每小时约 7GB。每天看一小时视频的人，选 100GB 以上的档才够。算法见<a href="/baike/liuliang-gouyong/">流量够不够用</a>。</p>
+  <h3>二、在哪些设备上用</h3>
+  <p>手机和电脑都用，要确认套餐的设备数够不够。大部分梯子不限设备，少数限三到五台。iPhone 用户要提前准备一个非国区的 Apple ID，不然装不了客户端。</p>
+  <h3>三、主要用来做什么</h3>
+  <p>查资料、看视频对线路要求不高；用 ChatGPT、Claude 要看美国或日本节点能不能通；打游戏要看延迟。用途不同，值得选的梯子也不同，见<a href="/tizi/">梯子推荐</a>里的按用途选。</p>
+</section>
+
+<section id="meibu" class="prose">
+  <h2>梯子使用教程：四步里每一步的细节</h2>
+  <h3>第一步：买套餐，拿到订阅地址</h3>
+  <p>在梯子官网用邮箱注册，选一个月付套餐。第一次不要买年付：先花一个月的钱确认它在你家宽带和手机网络下都好用。现在月付最便宜的是{mo.a.name}，{fmt(mo.c)} 元 {mo.p.flow.replace('/月', '')}。付款页有优惠码输入框的，先到<a href="/youhuima/">优惠码汇总</a>查一下。付完回到用户中心，找「一键订阅」「复制订阅地址」这类按钮，复制下来的那条长网址就是订阅地址。</p>
+  <h3>第二步：装客户端</h3>
+  <p>客户端是把订阅用起来的软件，和梯子是分开的。电脑装 Clash Verge Rev，iPhone 装小火箭，安卓装 Clash Meta。只从官方发布页下载，入口和安装时容易卡住的地方都写在<a href="/kehuduan/">梯子软件</a>页里。</p>
+  <h3>第三步：导入订阅</h3>
+  <p>打开客户端的订阅页，把刚才复制的地址粘贴进去，点导入或下载。成功的标志是节点列表里出现几十个带地区名字的节点。失败多半是地址没复制完整，或者订阅域名本身被墙，后一种情况用手机流量再试一次，或者按<a href="/jiaocheng/dingyue-gengxin-shibai/">订阅更新失败排查</a>处理。</p>
+  <h3>第四步：选节点，打开连接</h3>
+  <p>先点一下「测延迟」，把显示超时的排除。从延迟低的香港、日本、新加坡节点里选一个，然后打开连接开关：电脑上是「系统代理」，手机上是首页的大开关，第一次会弹出添加 VPN 配置的提示，点允许。打开浏览器访问一个海外网站，能打开就成了。</p>
+</section>
+
+<section id="shouji">
+  <h2>手机上怎么挂梯子：iPhone 和安卓的区别</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th></th><th>iPhone / iPad</th><th>安卓</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">用什么软件</th><td>Shadowrocket（小火箭）</td><td>Clash Meta for Android 或 v2rayNG</td></tr>
+        <tr><th scope="row">怎么装</th><td>非国区 Apple ID 登录 App Store 购买</td><td>GitHub 发布页下载 APK 安装</td></tr>
+        <tr><th scope="row">花不花钱</th><td>约 3 美元，买一次</td><td>免费</td></tr>
+        <tr><th scope="row">导入订阅</th><td>右上角加号，类型选 Subscribe，粘贴地址</td><td>配置页新建，选从 URL 导入</td></tr>
+        <tr><th scope="row">最快的导入办法</th><td>在梯子后台点「导入到 Shadowrocket」，或扫二维码</td><td>在梯子后台点「导入到 Clash」</td></tr>
+        <tr><th scope="row">第一次连接</th><td>弹出「添加 VPN 配置」，点允许并输入锁屏密码</td><td>弹出「连接请求」，点确定</td></tr>
+        <tr><th scope="row">容易出的问题</th><td>借来的 Apple ID 登进了 iCloud</td><td>省电模式把软件后台杀掉，连接断开</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>安卓手机断线频繁的，到系统设置里把梯子软件加进「不受电池优化限制」的名单。</p>
+</section>
+
+<section id="jiancha">
+  <h2>第一次连上之后，做这五项检查</h2>
+  <p>买的当天就做完，有问题还来得及换。</p>
+  <ul class="check">
+    <li><b>打开你最常用的那个服务</b><span>ChatGPT、Netflix、YouTube，能不能用自己试了才算</span></li>
+    <li><b>晚上九点再试一次</b><span>晚高峰是线路最挤的时候，这时候不卡才算好用</span></li>
+    <li><b>换三个地区的节点各试一下</b><span>香港、日本、美国，记下哪个最顺</span></li>
+    <li><b>看一眼流量扣了多少</b><span>用了一会儿就扣很多，说明选到了高倍率节点</span></li>
+    <li><b>手机流量和家里宽带各试一次</b><span>不同运营商下表现可能差很多</span></li>
+  </ul>
+</section>
+
+<section id="wuqu">
+  <h2>挂梯子常见的六个误区</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>误区</th><th>实际情况</th><th>该怎么做</th></tr></thead>
+      <tbody>
+        <tr><td>连不上就重装软件</td><td>多半是套餐到期、节点坏了或代理没开</td><td>按上面的排查表从头查</td></tr>
+        <tr><td>延迟最低的节点就是最好的</td><td>延迟低只代表反应快，下载速度是另一回事</td><td>看视频、下载时换几个节点比速度</td></tr>
+        <tr><td>开全局模式更稳</td><td>全局会让国内网站也绕一圈，变慢还多扣流量</td><td>平时用规则模式</td></tr>
+        <tr><td>节点要经常换</td><td>频繁换地区，网站账号容易被要求验证</td><td>固定两三个常用节点</td></tr>
+        <tr><td>订阅地址可以发给朋友用</td><td>它等同于你的账号，对方用的是你的流量</td><td>不外传，泄露了去后台重置</td></tr>
+        <tr><td>手机连着梯子，电脑就不用再装</td><td>手机上的梯子只管手机</td><td>电脑另装客户端，或开手机热点时在手机端共享</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="jiqiao" class="prose">
+  <h2>梯子日常使用的几个技巧</h2>
+  <ul>
+    <li><strong>给常用服务固定节点</strong>：在客户端里把 ChatGPT、Netflix 这类服务指定到固定的节点或分组，不用每次手动切。</li>
+    <li><strong>看视频前看一眼倍率</strong>：节点名后面带 x2、x3 的多扣流量，长时间看视频换成 1 倍的。</li>
+    <li><strong>不用的时候关代理，不用退出软件</strong>：关掉系统代理就恢复直连，下次打开开关就行。</li>
+    <li><strong>订阅每天自动更新一次就够</strong>：更新太频繁没有用处，节点突然全红时再手动更新。</li>
+    <li><strong>留一个备用订阅</strong>：两条订阅放在同一个客户端里，主力不通时一键切过去。本站收录的 {filled.filter((a) => a.plans.some((p) => p.type === '不限时')).length} 家梯子有不限时流量包，适合当备用。</li>
+    <li><strong>出门用手机流量时注意</strong>：手机流量下一样会扣梯子的流量，看视频前确认连的是 Wi-Fi。</li>
+  </ul>
+</section>
+
+<section id="changjing">
+  <h2>不同用途下梯子怎么设置</h2>
+  <div class="table-wrap read">
+    <table>
+      <thead><tr><th>做什么</th><th>选哪里的节点</th><th>用什么模式</th><th>要注意</th></tr></thead>
+      <tbody>
+        <tr><td>查资料、看网页</td><td>延迟最低的，一般是香港、日本</td><td>规则模式</td><td>不用折腾，默认就好</td></tr>
+        <tr><td>用 ChatGPT、Claude</td><td>美国、日本、新加坡，固定用一个</td><td>规则模式</td><td>不要频繁换地区，账号容易被要求验证</td></tr>
+        <tr><td>看 YouTube、Netflix</td><td>速度快的 1 倍节点</td><td>规则模式</td><td>看节点倍率；Netflix 的片库跟着节点地区变</td></tr>
+        <tr><td>玩外服游戏</td><td>离游戏服务器近、延迟低的</td><td>规则模式加 TUN</td><td>游戏不读系统代理，必须开 TUN</td></tr>
+        <tr><td>下载大文件</td><td>速度快、流量单价低的</td><td>规则模式</td><td>先看剩余流量，别一次用光</td></tr>
+        <tr><td>海外网站打不开时排查</td><td>换两三个地区</td><td>临时切全局</td><td>查完切回规则模式</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="xiaojie" class="prose">
+  <h2>小结：梯子使用教程一句话版</h2>
+  <p>买一个月套餐，装对应系统的客户端，把订阅地址导进去，选一个延迟低的节点，打开系统代理。连不上先看套餐有没有到期，再换节点，最后才考虑重装。每个系统的分步图文在下面的教程文章里，还没选好梯子的先看<a href="/tizi/">梯子推荐</a>。</p>
+</section>

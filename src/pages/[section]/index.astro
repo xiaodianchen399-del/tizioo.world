@@ -1,0 +1,51 @@
+---
+// 文章栏目首页：/jiaocheng/ 、/baike/ 、/bikeng/ 。每个栏目首页自己就是一篇能独立回答问题的指南，文章列表放在后面。
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import Faq from '../../components/Faq.astro';
+import GuideHead from '../../components/GuideHead.astro';
+import GuideAside from '../../components/GuideAside.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Jiaocheng from '../../components/hubs/Jiaocheng.astro';
+import Baike from '../../components/hubs/Baike.astro';
+import Bikeng from '../../components/hubs/Bikeng.astro';
+import JiaochengMore from '../../components/hubs/JiaochengMore.astro';
+import BaikeMore from '../../components/hubs/BaikeMore.astro';
+import BikengMore from '../../components/hubs/BikengMore.astro';
+import { SITE, SECTIONS } from '../../site';
+import { HUBS } from '../../data/hubs';
+import { bySection } from '../../lib/posts';
+import { faqLd, articleLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return Object.keys(SECTIONS).map((section) => ({ params: { section } }));
+}
+const { section } = Astro.params;
+const s = SECTIONS[section!];
+const h = HUBS[section!];
+const list = bySection(section!);
+const [y, m, d] = SITE.updated.split('-');
+const howTo = { '@context': 'https://schema.org', '@type': 'HowTo', name: '梯子怎么用：从购买到连上的四步', totalTime: 'PT10M', step: [['买套餐', '在梯子官网注册并购买一个月付套餐，在用户中心复制订阅地址'], ['装客户端', '按设备从官方发布页下载梯子软件：电脑 Clash Verge Rev，iPhone 小火箭，安卓 Clash Meta'], ['导入订阅', '把订阅地址粘贴到客户端的订阅页并导入，节点列表里出现节点即成功'], ['选节点并连接', '测延迟后选一个低延迟节点，打开系统代理或连接开关，访问海外网站验证']].map(([n, t], i) => ({ '@type': 'HowToStep', position: i + 1, name: n, text: t })) };
+const title = `${h.title.replace('{day}', `${y}年${Number(m)}月${Number(d)}日`)} | ${SITE.name}`;
+---
+<Base keywords={h.kw} title={title} description={h.desc} ogType="article" published="2026-12-03" modified={SITE.updated} crumbs={[{ label: s.label, href: `/${section}/` }]} jsonld={[articleLd({ title, description: h.desc, url: `/${section}/`, date: '2026-12-03', updated: SITE.updated }), faqLd(h.faq), ...(section === 'jiaocheng' ? [howTo] : [])]}>
+  <div class="guide">
+  <div class="guide-main">
+  <GuideHead h1={h.h1} answer={h.lead} stats={h.stats} points={h.points} />
+
+  {section === 'jiaocheng' && <><Jiaocheng /><JiaochengMore /></>}
+  {section === 'baike' && <><Baike /><BaikeMore /></>}
+  {section === 'bikeng' && <><Bikeng /><BikengMore /></>}
+
+  <section id="wenzhang">
+    <h2>全部{s.label}文章（{list.length} 篇）</h2>
+    <PostList list={list} />
+  </section>
+
+  <div id="wenda"><Faq items={h.faq} heading={`${s.label}常见问题`} /></div>
+
+  <CtaBand />
+  </div>
+  <GuideAside toc={h.toc} />
+  </div>
+</Base>

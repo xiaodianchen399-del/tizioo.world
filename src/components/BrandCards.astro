@@ -1,0 +1,112 @@
+---
+// 首页用的品牌卡片：一家一张。抬头（名次、名称、结论、两个分数）→ 资料格 → 六项评分条 → 测速或第三方评分 → 入口。
+import type { Airport } from '../data/airports';
+import BrandMark from './BrandMark.astro';
+import { scoreOf, DIMS } from '../lib/scores';
+import { expOf } from '../lib/exp';
+import { readOf } from '../data/speedread';
+import { THIRD } from '../data/thirdparty';
+import { fmt } from '../lib/rankings';
+import { PITCH } from '../data/pitch';
+import { prosCons } from '../lib/proscons';
+interface Props { list: Airport[] }
+const { list } = Astro.props;
+const w = (s?: string) => (s ?? '').replaceAll('机场', '梯子');
+const first = (s?: string) => (s ?? '').split('，')[0];
+---
+<ol class="bcs">
+  {list.map((a) => {
+    const s = scoreOf(a.slug), e = expOf(a.slug);
+    const sr = readOf(a.slug), tp = THIRD[a.slug];
+    const g = (r: string) => sr?.regs.find((x) => x.r === r);
+    const proto = /未提供/.test(a.protocols) ? '' : a.protocols;
+    const yr = a.plans.filter((x) => x.type === '年付').sort((x, y) => x.price - y.price)[0];
+    const mo = a.plans.filter((x) => x.type === '月付').sort((x, y) => x.price - y.price)[0];
+    const life = a.plans.filter((x) => x.type === '不限时');
+    const pc = prosCons(a);
+    const spec = [/未提供/.test(a.lines) ? '' : a.lines, proto, a.nodes?.count].filter(Boolean).join(' · ');
+    return (
+      <li class={`bc${a.top ? ' is-top' : ''}`} id={`b-${a.slug}`} style={`--acc:${a.accent ?? '#b9b3a3'}`}>
+        <header class="bc-head">
+          <div class="bc-no" aria-label={`第 ${a.rank} 名`}><small>No.</small>{a.rank}</div>
+          <BrandMark a={a} size={52} />
+          <div class="bc-title">
+            <div class="bc-h">
+              <h3><a href={`/ceping/${a.slug}/`}>{a.name}</a></h3>
+              {a.top && <span class="tag top">主推</span>}
+              {a.speedtest && <span class="tag">有测速图</span>}
+              {a.dataFrom === 'third' && <span class="tag sample">第三方资料</span>}
+            </div>
+            {spec && <p class="bc-spec">{spec}</p>}
+            <p class="bc-say">{PITCH[a.slug]?.say ?? w(a.summary)}</p>
+          </div>
+          <dl class="bc-score">
+            <div class="main"><dt>数据评分</dt><dd>{s ? s.total.toFixed(1) : '—'}<small>/10</small></dd></div>
+            <div><dt>体验参考</dt><dd class={e ? '' : 'na'}>{e ? e.total.toFixed(1) : '暂无'}</dd></div>
+          </dl>
+        </header>
+
+        <dl class="bc-facts">
+          <div><dt>年付入门</dt><dd>{yr ? <><b>¥{fmt(yr.price)}/年</b><small>{yr.flow}</small></> : '没有年付档'}</dd></div>
+          <div><dt>月付入门</dt><dd>{mo ? <><b>¥{fmt(mo.price)}/月</b><small>{mo.flow}</small></> : '没有月付档'}</dd></div>
+          <div><dt>不限时流量包</dt><dd>{life.length ? `有，${life.length} 档` : '没有'}</dd></div>
+          <div><dt>优惠码</dt><dd>{a.coupon ? <><code>{a.coupon.code}</code><small>{a.coupon.note}</small></> : '暂无'}</dd></div>
+        </dl>
+
+        <div class="bc-scores">
+          {s && (
+            <div>
+              <p class="bc-cap">数据评分六项<span>满分 10</span></p>
+              <ul class="bc-bars" aria-label={`${a.name}数据评分六项`}>
+                {DIMS.map((d) => (
+                  <li><span class="k">{d.name}</span><span class="track" aria-hidden="true"><i style={`width:${Math.round(s[d.key] * 10)}%`}></i></span><b>{s[d.key].toFixed(1)}</b></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {e && (
+            <div>
+              <p class="bc-cap">体验三项<span>第三方评分</span></p>
+              <ul class="bc-bars exp" aria-label={`${a.name}体验三项`}>
+                {([['稳定性', e.stability], ['速度', e.speed], ['解锁', e.unlock]] as const).map(([k, v]) => (
+                  <li><span class="k">{k}</span><span class="track" aria-hidden="true"><i style={`width:${Math.round(v * 10)}%`}></i></span><b>{v.toFixed(1)}</b></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {sr ? (
+          <div class="bc-exp">
+            <p class="bc-exp-k">本站测速截图<span>{a.speedtest!.testedAt.slice(0, 10)} · {sr.nodes} 个节点</span></p>
+            <ul class="chips">
+              {g('香港') && <li><span>香港延迟</span>{first(g('香港')!.rtt)}</li>}
+              {g('香港') && <li><span>香港速度</span>{first(g('香港')!.spd)}</li>}
+              {g('日本') && <li><span>日本速度</span>{first(g('日本')!.spd)}</li>}
+              {g('美国') && <li><span>美国速度</span>{first(g('美国')!.spd)}</li>}
+            </ul>
+            <p>{sr.say}。</p>
+          </div>
+        ) : tp?.jg ? (
+          <div class="bc-exp third">
+            <p class="bc-exp-k">第三方测速报告</p>
+            <p>机场GitHub 收录了{tp.jg.note}，标注峰值 {tp.jg.peak}。</p>
+          </div>
+        ) : null}
+
+        <div class="bc-pc">
+          <div><p class="bc-cap good">优点</p><ul>{pc.pros.map((x) => <li>{x}</li>)}</ul></div>
+          <div><p class="bc-cap bad">不足</p><ul>{pc.cons.length ? pc.cons.map((x) => <li>{x}</li>) : <li>目前的资料里没有明显短板</li>}</ul></div>
+        </div>
+        {a.fit && <p class="bc-fit"><b>适合人群</b>{w(a.fit)}</p>}
+
+        {PITCH[a.slug] && <p class="bc-pick"><b>买哪个</b>{PITCH[a.slug].pick}</p>}
+
+        <p class="bc-links">
+          {a.url && <a class="btn" href={a.go} target="_blank" rel="sponsored nofollow noopener">去{a.name}官网 ↗</a>}
+          <a class="btn ghost" href={`/ceping/${a.slug}/`}>完整测评</a>
+        </p>
+      </li>
+    );
+  })}
+</ol>

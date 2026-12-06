@@ -1,0 +1,39 @@
+---
+// 排行表：一行一家，表头 + 横线，不用卡片。名次取自数据里的 rank（全站统一）。
+// tizi：在「梯子推荐」语境下，把结论文案里的「机场」换成「梯子」。
+import type { Airport } from '../data/airports';
+import BrandMark from './BrandMark.astro';
+import { scoreOf } from '../lib/scores';
+import { expOf } from '../lib/exp';
+interface Props { list: Airport[]; tizi?: boolean; note?: boolean }
+const { list, tizi = false, note = true } = Astro.props;
+const w = (s: string) => (tizi ? s.replaceAll('机场', '梯子') : s);
+---
+<ol class="lb">
+  <li class="lb-row lb-head" aria-hidden="true">
+    <span>名次</span><span>服务与结论</span><span>入门套餐 / 线路</span><span>评分</span><span></span>
+  </li>
+  {list.map((a) => (
+    <li class="lb-row">
+      <div class="lb-no" aria-label={`第 ${a.rank} 名`}>{a.rank}</div>
+      <div class="lb-main">
+        <BrandMark a={a} size={44} />
+        <div>
+          <a class="lb-name" href={`/ceping/${a.slug}/`}>{a.name}</a>
+          {a.top && <span class="tag top" style="margin-left:8px">主推</span>}
+          {a.speedtest && <span class="tag" style="margin-left:6px">有测速图</span>}
+          {a.dataFrom === 'third' && <span class="tag sample" style="margin-left:6px">第三方资料</span>}
+          {a.sample && <span class="tag sample" style="margin-left:8px">资料待补</span>}
+          {a.summary && <p>{w(a.summary)}</p>}
+          {a.fit && <p>适合：{w(a.fit)}</p>}
+        </div>
+      </div>
+      <div class="lb-plan">{a.plan}{!a.sample && <small>{a.lines}{a.founded && ` · ${a.founded}开业`}</small>}</div>
+      <div class="lb-score">{scoreOf(a.slug) ? scoreOf(a.slug).total.toFixed(1) : '—'}{expOf(a.slug) && <small>体验 {expOf(a.slug)!.total.toFixed(1)}</small>}</div>
+      <div class="lb-links">
+        {a.url && <><a href={a.go} target="_blank" rel="sponsored nofollow noopener">去官网 ↗</a></>}
+      </div>
+    </li>
+  ))}
+</ol>
+{note && <p class="meta">名次是本站的编辑推荐顺序，不是测速排名。大号数字是数据评分，按价格、套餐、线路资料等用公式算；「体验」是第三方网站的速度、稳定性、解锁评分均值，不是本站测的，算法见<a href="/fangfa/">测评方法</a>。「去官网」为推广链接，见<a href="/pilu/">推广披露</a>。标「第三方资料」的整理自第三方网站，尚未核实。</p>}

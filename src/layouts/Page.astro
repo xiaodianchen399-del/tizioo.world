@@ -1,0 +1,11 @@
+---
+// 给 src/pages/*.md 单页（关于、隐私等）使用的布局
+import Base from './Base.astro';
+const { frontmatter } = Astro.props;
+---
+<Base title={`${frontmatter.title} | Tizioo 机场指南`} description={frontmatter.description} crumbs={[{ label: frontmatter.title, href: Astro.url.pathname }]}>
+  <article class="prose">
+    <h1>{frontmatter.title}</h1>
+    <slot />
+  </article>
+</Base>

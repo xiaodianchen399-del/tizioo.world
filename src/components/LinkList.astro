@@ -1,0 +1,6 @@
+---
+// 一串用顿号隔开的测评链接，每个后面可以带一小段文字（价格、套餐）。
+interface Props { items: { slug: string; name: string; text?: string }[] }
+const { items } = Astro.props;
+---
+{items.map((x, i) => <>{i > 0 && '、'}<a href={`/ceping/${x.slug}/`}>{x.name}</a>{x.text && ` ${x.text}`}</>)}

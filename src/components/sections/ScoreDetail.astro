@@ -1,0 +1,84 @@
+---
+// 两个分数的完整说明、分项榜和第三方评分明细。放在 /ceping/，首页只留两句话和入口。
+import { ranked, filled } from '../../data/airports';
+import { DIMS, SCORES, topBy } from '../../lib/scores';
+import { EXP, withExp, twoSrc, topExp } from '../../lib/exp';
+import { THIRD } from '../../data/thirdparty';
+---
+  <section id="pingfen">
+    <h2>两个分数怎么看：数据评分和体验参考分</h2>
+    <p>首页榜单里每家有两个分数。它们回答的是两个不同的问题，来源也不同，先看这张表。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>分数</th><th>回答什么问题</th><th>谁打的</th><th>覆盖</th></tr></thead>
+        <tbody>
+          <tr><td><strong>数据评分</strong></td><td style="white-space:normal">价格划不划算、套餐灵不灵活、资料全不全</td><td style="white-space:normal">本站按公式算，用的是套餐、开业年份这些可核对的数据</td><td>全部 {filled.length} 家</td></tr>
+          <tr><td><strong>体验参考分</strong></td><td style="white-space:normal">速度、稳定性、解锁怎么样</td><td style="white-space:normal">两个第三方网站打的分取平均，<strong>不是本站测的</strong></td><td>{withExp.length} 家，其余显示「暂无」</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>本站没有在同一条件下测过全部品牌，所以速度、稳定性、解锁这三项不自己打分，只转述别人的并标明出处。</p>
+
+    <h3 style="margin-top:28px">数据评分的六项和权重</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>评分项</th><th>权重</th><th>看什么</th><th>怎么算</th></tr></thead>
+        <tbody>
+          {DIMS.map((d) => <tr><td>{d.name}</td><td>{d.weight}%</td><td style="white-space:normal">{d.how}</td><td style="white-space:normal">{d.rule}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="tiyan" style="margin-top:28px">体验参考分的两个来源</h3>
+    <ul class="read">
+      <li><strong>机场GitHub</strong>（2026-11-02）：只收了它注明附有测速报告的 {withExp.filter((a) => THIRD[a.slug]?.jg).length} 家。它自己写明这些报告不是它独立测试的，多来自运营方提供的测速报告。</li>
+      <li><strong>优质梯子</strong>（2026-12-04）：{withExp.filter((a) => THIRD[a.slug]?.yz).length} 家。该站站长自述按晚高峰测速和实际使用打分。</li>
+      <li>体验参考分是速度、稳定性、解锁三项的平均；两个来源都有的品牌取两者的均值。</li>
+    </ul>
+
+    <h3 style="margin-top:28px">分项榜</h3>
+    <p class="meta">体验类的榜只在两个来源都有评分的 {twoSrc.length} 家里排：只有一个来源时，分数高低更多反映那个网站的打分习惯，放在一起比不公平。</p>
+    <div class="top5">
+      <div><h4>数据评分 Top 5</h4><ol>{topBy('total').map((a) => <li>{a.name}<span>{SCORES[a.slug].total.toFixed(1)} 分</span></li>)}</ol></div>
+      {(['entry', 'unit', 'line'] as const).map((k) => (
+        <div><h4>{DIMS.find((d) => d.key === k)!.name} Top 5</h4><ol>{topBy(k).map((a) => <li>{a.name}<span>{SCORES[a.slug][k].toFixed(1)} 分</span></li>)}</ol></div>
+      ))}
+      {([['total', '体验参考分'], ['stability', '稳定性'], ['speed', '速度'], ['unlock', '解锁']] as const).map(([k, name]) => (
+        <div><h4>{name} Top 5</h4><ol>{topExp(k).map((a) => <li>{a.name}<span>{EXP[a.slug][k].toFixed(1)} 分</span></li>)}</ol></div>
+      ))}
+    </div>
+
+    <h3 style="margin-top:26px">{withExp.length} 家的第三方评分明细</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>梯子</th><th>体验参考分</th><th>来源数</th><th>机场GitHub<br />速度 / 稳定 / 解锁</th><th>优质梯子<br />速度 / 稳定 / 解锁</th><th>第三方引用的测速报告</th></tr></thead>
+        <tbody>
+          {[...withExp].sort((x, y) => EXP[y.slug].sources.length - EXP[x.slug].sources.length || EXP[y.slug].total - EXP[x.slug].total || x.rank - y.rank).map((a) => {
+            const t = THIRD[a.slug];
+            return (
+              <tr>
+                <td>{a.name}</td>
+                <td><strong>{EXP[a.slug].total.toFixed(1)}</strong></td>
+                <td>{EXP[a.slug].sources.length}</td>
+                <td>{t.jg ? `${t.jg.speed} / ${t.jg.stability} / ${t.jg.unlock}` : '—'}</td>
+                <td>{t.yz ? `${t.yz.speed} / ${t.yz.stability} / ${t.yz.unlock}` : '—'}</td>
+                <td style="white-space:normal;min-width:16em">{t.jg ? `${t.jg.note}；速度 ${t.jg.peak}` : '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:28px">读分数时要留意的</h3>
+    <ul class="read">
+      <li>数据评分最高的是{topBy('total', 1)[0].name}（{SCORES[topBy('total', 1)[0].slug].total.toFixed(1)} 分），本站主推的{ranked[0].name}是 {SCORES[ranked[0].slug].total.toFixed(1)} 分。两者不一致是正常的：{ranked[0].name}的低价来自年付小包，月付档起价更高，「月付门槛」拿分少；推荐顺序还考虑了开业时间和测速截图。</li>
+      <li>「月付门槛」和「流量单价」经常是反着的：入门便宜的，大流量档不一定划算。两项都拿高分的品牌很少。</li>
+      <li>排名靠后的品牌「资料透明度」普遍只有 5 到 6 分，因为本站只有它们的第三方资料。这一项反映的是本站掌握多少信息，不是品牌本身的好坏。</li>
+      <li>两个第三方来源对同一家的打分有时差得不少，明细表里两边都列了，没有替你选一个。</li>
+      <li>体验参考分显示「暂无」的 {filled.length - withExp.length} 家，是没有查到带依据的第三方评分。没有分数不代表差，只代表没有资料。</li>
+      <li>测速报告里的速度是在测试机上跑出来的，不能直接对应你家宽带的体验。本站自己有的测速证据是 {filled.filter((a) => a.speedtest).length} 张单次测速截图，读数见<a href="#cesu">下一节</a>。</li>
+    </ul>
+    <p class="meta">同分时按推荐顺序排。每家的各项得分在各自的测评页里，算法见<a href="/fangfa/">测评方法</a>。</p>
+  </section>
+

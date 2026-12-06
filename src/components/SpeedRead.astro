@@ -1,0 +1,21 @@
+---
+// 测速截图读数：把截图里各地区的延迟、速度读成区间，方便不看图也能知道大概。
+import type { Airport } from '../data/airports';
+import { readOf, KIND } from '../data/speedread';
+interface Props { a: Airport }
+const { a } = Astro.props;
+const sr = readOf(a.slug)!;
+const date = a.speedtest!.testedAt.slice(0, 10);
+---
+<p><b>一句话</b>：{sr.say}。</p>
+<div class="table-wrap read">
+  <table>
+    <caption>{a.name}测速截图读数（{date}，{sr.nodes} 个节点，{KIND[sr.kind]}）</caption>
+    <thead><tr><th>地区</th><th>节点数</th><th>延迟</th><th>{sr.odd ? '最大速度' : '平均速度'}</th></tr></thead>
+    <tbody>
+      {sr.regs.map((g) => <tr><td>{g.r}</td><td>{g.n}</td><td>{g.rtt}</td><td>{g.spd}</td></tr>)}
+    </tbody>
+  </table>
+</div>
+{sr.odd && <p class="meta">{sr.odd}</p>}
+<p class="meta">读数由编辑对着上面的截图逐行读出，只写区间和个数，没有算平均值；「MB」是测速工具显示的单位。发现和原图对不上的地方，以原图为准。</p>

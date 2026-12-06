@@ -1,0 +1,25 @@
+# 搜索引擎和 AI 问答引擎都可以抓取全站，只有站内跳转页不用抓。
+User-agent: *
+Allow: /
+Disallow: /go/
+
+# AI 搜索与问答引擎：明确允许
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: Bytespider
+User-agent: Baiduspider
+User-agent: YisouSpider
+User-agent: Sogou web spider
+User-agent: 360Spider
+Allow: /
+Disallow: /go/
+
+Sitemap: https://tizioo.world/sitemap.xml

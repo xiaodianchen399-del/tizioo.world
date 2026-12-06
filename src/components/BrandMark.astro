@@ -1,0 +1,13 @@
+---
+// 品牌标识：public/logos/<slug>.(png|webp|jpg|svg) 存在就用图片，否则用品牌色块加首字。
+import fs from 'node:fs';
+import type { Airport } from '../data/airports';
+interface Props { a: Airport; size?: number }
+const { a, size = 52 } = Astro.props;
+const ext = ['png', 'webp', 'jpg', 'svg'].find((e) => fs.existsSync(`public/logos/${a.slug}.${e}`));
+---
+{ext ? (
+  <img class="mark" src={`/logos/${a.slug}.${ext}`} alt={`${a.name} Logo`} width={size} height={size} loading="lazy" decoding="async" style={`width:${size}px;height:${size}px`} />
+) : (
+  <span class="mono" style={`background:${a.accent ?? '#cbd5e1'};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.46)}px`} aria-hidden="true">{a.name.slice(0, 1)}</span>
+)}

@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import GuideHead from '../../components/GuideHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import CompareTable from '../../components/CompareTable.astro';
+import Faq from '../../components/Faq.astro';
+import PriceRanks from '../../components/sections/PriceRanks.astro';
+import DuibiMore from '../../components/sections/DuibiMore.astro';
+import { SITE } from '../../site';
+import { ranked } from '../../data/airports';
+import { faqLd } from '../../lib/seo';
+import { annualRank, monthRank, perGbRank, fmt } from '../../lib/rankings';
+import { FOUND } from '../../data/found';
+import { riskOf } from '../../lib/risk';
+
+const title = `梯子价格对比（${SITE.updated.split('-')[0]}年${Number(SITE.updated.split('-')[1])}月${Number(SITE.updated.split('-')[2])}日更新）：${ranked.length} 家梯子多少钱、流量与线路一表看清 | ${SITE.name}`;
+const description = `梯子价格对比：把 ${ranked.length} 家机场的月付价格、流量、线路类型、协议、设备数和解锁范围放在同一张表里，并按每 GB 成本排序，方便横向比较。`;
+
+const perGb = ranked
+  .map((a) => {
+    const gb = parseFloat(a.traffic);
+    return { a, cost: gb && a.priceFrom != null ? a.priceFrom / gb : null };
+  })
+  .filter((x) => x.cost !== null)
+  .sort((x, y) => x.cost! - y.cost!);
+
+const faq = [
+  { q: '梯子价格对比主要比什么？', a: '比六项：入门价、每月流量、每 GB 单价、线路类型、有没有月付和不限时包、有没有测速和解锁资料。只比入门价很容易选错。' },
+  { q: '一个月多少流量够用？', a: '不看视频的人 20GB 以内；每天看一小时 1080p 视频大约 60GB，加上日常浏览选 100GB 的档比较稳；4K 用户要 200GB 以上。' },
+  { q: '便宜的梯子和贵的差在哪？', a: '主要差在流量和线路。几块钱的年付小包流量只有四五十 GB；二十多元的月付档有 150GB，资料标注专线的也更多。同价位里再看有没有测速依据。' },
+  { q: '梯子价格会变吗？', a: '会。促销、调价都很常见，本页每月核对一次，以官网结算页为准。看到比表里便宜很多的多年套餐要小心。' },
+  { q: '梯子一个月多少钱？', a: '年付小包折下来每月 7 到 9 元，按月付的入门档 15 到 25 元，大流量档 40 到 200 元不等。具体每家多少见本页的价格排行。' },
+  { q: '哪个梯子最便宜？', a: '要分怎么付：年付最便宜、月付最便宜、每 GB 最便宜是三家不同的梯子，本页三张排行分别列出了第一名。' },
+  { q: '年付价和月付价能直接比吗？', a: '不能。年付写的「约 8 元/月」是一次付一年折算出来的，流量也少；月付 20 元可以随时停。对比表里凡是年付折算价都标了出来。' },
+  { q: '价格一样的梯子怎么选？', a: '先看流量，再看线路，然后看能不能月付和设备数。还分不出来就看哪家有测速截图，或者开业更久。' },
+  { q: '机场对比主要看哪几项？', a: '价格、流量、线路类型、设备数和解锁范围。其中线路类型对实际体验影响最大，专线通常明显好于公网中转。' },
+  { q: '每 GB 成本是怎么算的？', a: '用入门套餐价格除以该套餐流量。注意这是名义成本，如果你常用的节点倍率高于 1，实际成本会更高。' },
+];
+---
+<Base keywords="梯子价格对比,梯子多少钱,梯子价格,便宜梯子,梯子套餐对比,梯子一个月多少钱" title={title} description={description} crumbs={[{ label: '价格对比', href: '/duibi/' }]} jsonld={[faqLd(faq)]}>
+  <GuideHead h1="梯子价格对比：多少钱、多少流量、什么线路" answer={`${ranked.length} 家梯子的入门价、流量、线路、协议和优惠码放在同一张表里，再按年付价、月付价和每 GB 单价各排一次。年付最便宜是${annualRank[0].a.name}（${fmt(annualRank[0].c)} 元一年），月付最便宜是${monthRank[0].a.name}（${fmt(monthRank[0].c)} 元一个月）。`} stats={[{ n: `${ranked.length} 家`, l: '并排对比' }, { n: `¥${fmt(annualRank[0].c)}`, l: `年付最低 · ${annualRank[0].a.name}` }, { n: `¥${fmt(monthRank[0].c)}`, l: `月付最低 · ${monthRank[0].a.name}` }, { n: `¥${perGbRank[0].c.toFixed(3)}`, l: `每 GB 最低 · ${perGbRank[0].a.name}` }]} points={['年付折算价和月付价不能直接比，表里凡是年付折算都标了出来', '流量用得多看每 GB 单价，用得少看入门价', '价格相近时先看线路和有没有测速，再看开业时间']} />
+
+  <section id="weidu">
+    <h2>梯子价格对比看哪六项</h2>
+    <p>价格只是其中一项。下面六项决定同样的钱买到的东西差多少。</p>
+    <div class="dims">
+      <div><b>入门价</b><span>第一次试用要花多少。分年付折算和月付两种，不能混着比</span></div>
+      <div><b>每月流量</b><span>看网页聊天 20GB 够，每天看视频要 100GB 以上</span></div>
+      <div><b>每 GB 单价</b><span>月价除以流量。流量用得多的人看这个比看入门价准</span></div>
+      <div><b>线路类型</b><span>IEPL、IPLC 专线晚上更稳，也更贵</span></div>
+      <div><b>付费方式</b><span>有没有月付、年付小包、不限时流量包，决定用量变了要不要换家</span></div>
+      <div><b>依据有多少</b><span>有没有测速、解锁资料。资料越少，越应该只买月付</span></div>
+    </div>
+  </section>
+
+  <section id="yiyan">
+    <h2>一眼对比：{ranked.length} 家梯子各有什么</h2>
+    <p>打勾表示有，横线表示没有或没查到。想看具体数字，往下看套餐对比总表。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>梯子</th><th class="c">年付</th><th class="c">月付</th><th class="c">不限时包</th><th class="c">专线</th><th class="c">自研客户端</th><th class="c">本站测速</th><th class="c">第三方测速</th><th class="c">解锁资料</th><th>风险等级</th></tr></thead>
+        <tbody>
+          {ranked.map((a) => {
+            const has = (t: string) => a.plans.some((p) => p.type === t);
+            const f = FOUND[a.slug]; const rk = riskOf(a);
+            const cell = (v: boolean) => <td class={v ? 'yes' : 'no'}>{v ? '✓' : '—'}</td>;
+            return (
+              <tr>
+                <td><a href={`/ceping/${a.slug}/`}>{a.name}</a></td>
+                {cell(has('年付'))}{cell(has('月付'))}{cell(has('不限时'))}{cell(/IEPL|IPLC|专线/.test(a.lines))}{cell(/自研|专属/.test(a.clientNote ?? ''))}{cell(!!a.speedtest)}{cell(!!(f?.speed || f?.gr))}{cell(!/未提供/.test(a.unlock))}
+                <td><b class={`risk r-${rk.level}`}>{rk.level}</b></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">「本站测速」指本站保留的测速截图；「第三方测速」来自 ClashWiki 的同环境测速或 GateRank 的持续监测；「解锁资料」是第三方的标注或品牌说法，不是本站测的。风险等级的划分见<a href="/">机场推荐</a>页的说明。</p>
+  </section>
+
+  <section>
+    <h2>机场套餐对比总表</h2>
+    <CompareTable list={ranked} />
+  </section>
+
+  {perGb.length > 0 && <section>
+    <h2>机场价格对比：按每 GB 成本排序</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>机场</th><th>入门套餐</th><th>每 GB 成本</th><th>线路</th></tr></thead>
+        <tbody>
+          {perGb.map(({ a, cost }) => (
+            <tr>
+              <td><a href={`/ceping/${a.slug}/`}>{a.name}</a></td>
+              <td>{a.plan}</td>
+              <td>约 ¥{cost!.toFixed(3)}</td>
+              <td>{a.lines}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">每 GB 成本 = 入门套餐价格 ÷ 套餐流量，未计入节点倍率。标「年付折合」的是年付折算价，需要一次付一年，不能和月付价直接比。</p>
+  </section>}
+
+  <PriceRanks />
+
+  <DuibiMore />
+
+  <section class="prose">
+    <h2>怎么读这张对比表</h2>
+    <ul>
+      <li><strong>价格相近时看线路。</strong>同样十几元，专线机场的晚高峰体验通常更好。</li>
+      <li><strong>流量相近时看倍率。</strong>倍率说明见<a href="/baike/jichang-beilv/">机场倍率是什么</a>。</li>
+      <li><strong>多人共用看设备数。</strong>超过设备上限会被强制下线。</li>
+    </ul>
+    <p>年付价、月付价、每 GB 单价的完整排名在<a href="#paihang">上面的五张价格排行</a>。比较完可以回到<a href="/tizi/">梯子推荐</a>看综合结论，线路、协议和开业时间的分组对比在<a href="/">机场推荐</a>，有折扣先查<a href="/youhuima/">优惠码</a>，连几块钱也不想花就看<a href="/mianfei/">免费梯子</a>。</p>
+  </section>
+
+  <Faq items={faq} />
+  <CtaBand title="比完价格，看哪家更值得买" />
+</Base>

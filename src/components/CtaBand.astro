@@ -1,0 +1,14 @@
+---
+// 文中或文末的行动条：告诉读者下一步去哪。
+import { ranked } from '../data/airports';
+interface Props { title?: string; text?: string; word?: '梯子' | '机场'; home?: boolean }
+const { word = '梯子', title = `还没选好${word}？`, text, home = false } = Astro.props;
+const top = ranked.slice(0, 3);
+---
+<section class="cta">
+  <div>
+    <p class="cta-t">{title}</p>
+    <p class="cta-d">{text ?? `本站把 ${ranked.length} 家${word}排了名，前三是${top.map((a) => a.name).join('、')}。每家都有价格、测速和优缺点。`}</p>
+  </div>
+  <p class="cta-b">{home ? <a class="btn" href="/tizi/">看梯子推荐榜</a> : <><a class="btn" href="/">看机场推荐榜</a><a class="btn ghost" href="/tizi/">梯子推荐</a></>}<a class="btn ghost" href="/duibi/">比价格</a></p>
+</section>
