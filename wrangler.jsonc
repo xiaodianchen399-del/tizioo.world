@@ -1,8 +1,11 @@
 // Cloudflare Workers 的部署配置：把 Astro 构建出来的 dist 目录当静态网站发布。
-// 控制台里「构建命令」填 npm run build，「部署命令」保持 npx wrangler deploy。
+// build.command 让 wrangler 在部署前自己先构建，所以控制台里的「构建命令」填不填都行。
 {
   "name": "tizioo-world",
   "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
