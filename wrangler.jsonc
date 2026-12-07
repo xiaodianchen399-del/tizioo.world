@@ -3,8 +3,12 @@
 {
   "name": "tizioo-world",
   "compatibility_date": "2026-12-01",
-  // 临时地址保持开启；正式域名等 DNS 里的旧记录清掉后再加回来
+  // 正式域名：部署时自动绑定到这个项目；临时地址 workers.dev 也先保留着
   "workers_dev": true,
+  "routes": [
+    { "pattern": "tizioo.world", "custom_domain": true },
+    { "pattern": "www.tizioo.world", "custom_domain": true }
+  ],
   "build": {
     "command": "npm run build"
   },
