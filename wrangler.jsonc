@@ -3,8 +3,9 @@
 {
   "name": "tizioo-world",
   "compatibility_date": "2026-12-01",
-  // 正式域名：部署时自动绑定到这个项目；临时地址 workers.dev 也先保留着
-  "workers_dev": true,
+  // 正式域名：部署时自动绑定到这个项目。临时地址 workers.dev 已关闭，避免和正式域名内容重复
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     { "pattern": "tizioo.world", "custom_domain": true },
     { "pattern": "www.tizioo.world", "custom_domain": true }
