@@ -3,11 +3,8 @@
 {
   "name": "tizioo-world",
   "compatibility_date": "2026-12-01",
-  // 正式域名：部署时自动绑定到这个项目（域名需要在同一个 Cloudflare 账户里）
-  "routes": [
-    { "pattern": "tizioo.world", "custom_domain": true },
-    { "pattern": "www.tizioo.world", "custom_domain": true }
-  ],
+  // 临时地址保持开启；正式域名等 DNS 里的旧记录清掉后再加回来
+  "workers_dev": true,
   "build": {
     "command": "npm run build"
   },
